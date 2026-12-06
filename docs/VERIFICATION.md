@@ -1,0 +1,34 @@
+# Verificação da versão piloto
+
+Data: 6 de dezembro de 2026. Nenhuma participação real foi usada nesta verificação.
+
+## Verificações locais concluídas
+
+- Agenda equilibrada: 12 tentativas de treino e quatro blocos de 24; seis de cada padrão por bloco.
+- Direção central, código da resposta e correção coerentes para os quatro padrões.
+- Traduções centralizadas e mesmas chaves em português, francês e inglês.
+- Primeira resposta, contatos mantidos, omissões, interrupções em diferentes etapas e limpeza dos temporizadores.
+- CSV com 21 campos permitidos, sem identidade; dados de treino/piloto separados.
+- Pipeline Python com dez participantes sintéticos explicitamente identificados, estatística sobre diferenças individuais e resultados reais pendentes quando não há dados.
+- Receptor simulado: separação das duas planilhas, validação, recibo após leitura de conferência, reenvio sem duplicação e recuperação de falha parcial.
+- Integração do plugin real com payload, transporte por formulário, receptor e recibo executados em ambiente simulado.
+- Sessão completa na prévia do navegador: 12 treinos + 96 tentativas, quatro blocos, pausas, uma pausa voluntária marcada como interrupção, troca fr→en antes dos blocos e idioma bloqueado na fase experimental. Foram usadas identificação fictícia e respostas automatizadas; não são dados de um participante real.
+- Inspeção visual em 390 × 844 e largura de computador. O ambiente da prévia continua sendo um navegador de computador, sem validação do hardware de um smartphone real.
+
+## Resultados dos comandos
+
+`node --test tests/*.test.cjs backend/receiver.test.cjs`: 53 testes aprovados.
+
+Análise Python: 15 testes aprovados. Fronteira pública: nove testes aprovados. O ramo de rejeição de link simbólico foi verificado com simulação de tipo, pois a criação de symlinks não estava disponível ao processo no Windows.
+
+A verificação estrutural em `tools/verify_public.py`: 14 arquivos, 141 verificações aprovadas e zero falhas. Ela controla a lista de arquivos públicos e referências locais. Ela não é um detector de nomes de pessoas dentro de código permitido; a revisão de conteúdo e a separação física dos dados continuam necessárias.
+
+## Verificações ainda pendentes
+
+- O botão de download foi acionado no navegador e a interface confirmou a solicitação. A ferramenta de captura de download travou, e não foi possível confirmar o arquivo no disco por essa ferramenta. O conteúdo CSV e sua leitura em Python foram verificados nos testes; o download efetivo deve ser conferido no piloto do smartphone.
+- Implantação Apps Script, permissões das planilhas e confirmação de uma sessão realmente gravada no Google. Os testes com planilhas simuladas não comprovam a recepção real.
+- Publicação no novo repositório `henriquefae/flanker-cognition` e sucesso da implantação do GitHub Pages.
+- Piloto humano em smartphone real: toque com dois polegares, orientação, notificações/foco, compreensão das instruções, duração, download e envio.
+- Revisão do piloto pelo responsável e registro da versão final antes de abrir a coleta principal.
+
+`site/config.js` mantém a coleta principal fechada enquanto essas etapas são concluídas. Nenhum resultado sintético foi inserido no relatório científico ou na apresentação pública.

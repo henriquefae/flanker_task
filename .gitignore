@@ -1,0 +1,10 @@
+# Actual participant data belong outside this repository, never inside site/.
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.env
+*.log
+test-results/
+private-data/
+analysis-output/

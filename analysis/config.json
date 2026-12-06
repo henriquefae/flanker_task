@@ -1,0 +1,11 @@
+{
+  "status": "approved_pre_collection_2026-12-06",
+  "rt_min_ms": 200,
+  "rt_max_ms": 1500,
+  "expected_experiment_trials": 96,
+  "blocks": 4,
+  "trials_per_block": 24,
+  "repetitions_per_pattern_per_block": 6,
+  "minimum_correct_rt_per_condition": 12,
+  "confidence_level": 0.95
+}
