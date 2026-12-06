@@ -2,9 +2,19 @@
 
 Este backend recebe os dados por POST e grava duas planilhas separadas na conta Google do pesquisador. A planilha `Identity` contém nome completo, idade e ocupação; a planilha `Trials` contém apenas as 21 colunas experimentais. Uma aba `Sessions`, na segunda planilha, controla o recebimento. Nenhuma delas deve ser publicada, compartilhada por link ou colocada no repositório.
 
-**Estado:** código preparado e verificável localmente. O recebimento real, as permissões e o retorno do iframe ainda precisam ser testados na conta Google antes de recrutar participantes. Um teste local não comprova gravação no Google.
+**Estado:** receptor implantado como Web App, executado pelo proprietário e com acesso « Qualquer pessoa », conforme autorização explícita do responsável. `READY` e o primeiro `SAVED` foram verificados em navegador real; o reenvio sem duplicação foi verificado por POST HTTP anônimo em Python, sem cookies. As gravações foram conferidas no Google. As duas planilhas têm somente o proprietário como usuário, sem compartilhamento. O piloto humano no smartphone foi concluído com retorno positivo e gravação confirmada. O protocolo principal `flanker-touch-1.0` foi congelado em 6 de dezembro de 2026 e a coleta principal foi liberada.
 
-## Configuração pelo proprietário
+## Validação de recebimento realizada
+
+Uma sessão técnica fictícia, marcada `pilot` / `mouse-preview`, foi recebida e conferida: uma linha de identidade, 108 tentativas (12 de treino e 96 experimentais), quatro blocos de 24 equilibrados e uma sessão `committed`. O teste incluiu uma resposta incorreta, uma omissão e uma interrupção. O reenvio do mesmo ID e conteúdo com um novo nonce, por POST HTTP direto anônimo em Python e sem cookies, retornou `SAVED`, sem criar outra identidade, outra sessão ou mais tentativas. O CSV efetivamente recebido foi exportado para uma pasta privada fora do Git e lido pela análise Python com `--kind pilot`.
+
+O primeiro envio técnico foi rejeitado por uma colisão entre o `trial_index` de jsPsych e o índice planejado da tarefa. O callback agora restaura o índice planejado; um teste de regressão exerce o callback real da versão local de jsPsych. A rejeição ocorreu numa verificação fictícia, sem perda de dados de participante real. O envio corrigido e o reenvio foram confirmados no Google.
+
+Uma segunda sessão, correspondente ao piloto humano do responsável no smartphone, também foi confirmada: 108 tentativas, 12 de treino, 96 experimentais em quatro blocos de 24, `input_method: touch`, `session_kind: pilot`, `session_status: completed` e registro `committed`. O responsável informou que funcionou, sem solicitar ajustes; a duração total não foi medida.
+
+Ambos os pilotos permanecem excluídos da coleta principal e podem ser conservados com essa marcação. Não exclua linhas isoladas para removê-los: o registro de sessões reserva posições fixas. Há zero participações reais `main` neste momento. O piloto preserva `flanker-touch-0.2-pilot`; a coleta principal utiliza a versão final [`flanker-touch-1.0`](../docs/PROTOCOL-1.0.fr.md).
+
+## Configuração pelo proprietário — reprodução ou nova implantação
 
 1. Abra [Google Apps Script](https://script.google.com/), crie um projeto independente e substitua `Code.gs` pelo arquivo desta pasta. Use o runtime V8.
 2. Em **Configurações do projeto → Propriedades do script**, crie `ALLOWED_ORIGIN` com a origem exata do site, sem caminho ou barra final. Para GitHub Pages, use `https://SEU-USUARIO.github.io`; o nome do repositório não faz parte da origem. Para um teste local, use a origem exata, por exemplo `http://localhost:8000`.
@@ -29,7 +39,7 @@ O navegador cria um formulário `method="POST"` com um único campo oculto `payl
   participant_id: 'UUID-DO-PARTICIPANTE',
   protocol_version: 'flanker-touch-0.2-pilot',
   language: 'pt-BR', // ou fr, en
-  session_kind: 'pilot', // ou main, somente após revisão do piloto
+  session_kind: 'pilot', // main usa protocol_version: flanker-touch-1.0
   input_method: 'touch', // mouse-preview: apenas uma prévia piloto no computador
   session_status: 'completed', // ou partial, se interrompeu voluntariamente
   identity: { full_name: 'NOME PRIVADO', age: 20, occupation: 'student' },
@@ -39,7 +49,7 @@ O navegador cria um formulário `method="POST"` com um único campo oculto `payl
 
 Nome e idade são obrigatórios. Idade: inteiro entre 1 e 120 anos, sem data de nascimento; esse limite técnico não define elegibilidade. Ocupação: `''`, `student`, `professional`, `other` ou `prefer_not_to_say`. Os exemplos acima são ilustrações e não representam participantes reais.
 
-O protocolo piloto é `flanker-touch-0.2-pilot`; a versão principal reservada é `flanker-touch-1.0`, utilizável somente após revisão e congelamento do protocolo no piloto. Ambas têm, neste código, 12 tentativas de treino, bloco 0, três de cada padrão; depois 96 experimentais em quatro blocos de 24, seis de cada padrão por bloco. Mudanças após o piloto exigem atualizar e testar também a validação do backend. O servidor rejeita versões que não correspondam a `session_kind`.
+O protocolo piloto é `flanker-touch-0.2-pilot`; a versão principal congelada em 6 de dezembro de 2026 é `flanker-touch-1.0`. Ambas têm 12 tentativas de treino, bloco 0, três de cada padrão; depois 96 experimentais em quatro blocos de 24, seis de cada padrão por bloco. O caminho sem `?pilot` usa `main` e a versão 1.0; `?pilot` preserva a versão 0.2 e o tipo `pilot`. Os dois fluxos usam envio automático. Mudanças futuras exigem nova versão e atualização da validação do backend. O servidor rejeita versões que não correspondam a `session_kind`.
 
 As fases são `practice` e `experiment`, com `trial_index` iniciando em 1 em cada fase. `f/j` são códigos lógicos dos botões esquerdo/direito. Não representam teclas físicas nesta variante. O método `mouse-preview` é aceito exclusivamente para `session_kind: 'pilot'`; sessões `main` exigem `touch`. A análise deve manter prévias por mouse separadas das sessões por toque.
 
@@ -85,7 +95,7 @@ Nomes que começam com `=`, `+`, `-` ou `@`, inclusive depois de espaços, são 
 
 `ALLOWED_ORIGIN` limita o destino dos recibos e confere a origem declarada pelo cliente. Ela **não autentica participantes**: quem conhecer a URL pode montar um POST, e o evento de Apps Script não fornece ao código os headers HTTP de origem. Este endpoint público pode sofrer spam ou esgotamento de cotas; não coloque tokens privados no site como tentativa de resolver isso. As cotas do Apps Script e as políticas da conta podem causar indisponibilidade. Revogue a implantação ao encerrar a coleta.
 
-Antes de liberar o link:
+Verificações para reproduzir a implantação ou rever seu funcionamento antes de liberar a coleta principal:
 
 - Teste `health` na origem publicada e confira o retorno no navegador móvel.
 - Envie uma sessão sintética identificada como piloto; confira uma identidade na planilha privada e exatamente 108 linhas de tentativas na outra, sem nome/idade nas tentativas.
@@ -99,4 +109,4 @@ O contato do pesquisador, a base de participação, as regras de retenção e o 
 
 ## Verificação local do código
 
-Na pasta raiz do projeto, execute `node --test tests/core.test.cjs backend/receiver.test.cjs`. Os testes usam apenas objetos simulados em memória: conferem separação das planilhas, esquema, validação, anticópia, falhas parciais, reenvio, fórmulas e recibos. Eles não acessam uma conta Google e não substituem o teste real da implantação.
+Na pasta raiz do projeto, execute `node --test tests/core.test.cjs backend/receiver.test.cjs`. Esses testes usam objetos simulados em memória: conferem separação das planilhas, esquema, validação, anticópia, falhas parciais, reenvio, fórmulas e recibos. O conjunto completo do projeto teve 55 testes JavaScript e 24 testes Python aprovados. Os testes locais não acessam uma conta Google; a gravação, o reenvio HTTP e o piloto humano no smartphone descritos acima foram verificados separadamente. Nenhum piloto é contado como observação da coleta principal.

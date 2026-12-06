@@ -4,7 +4,7 @@
 Responsable : Henrique Galizzi Faé  
 Version du rapport : 6 décembre 2026
 
-**État : protocole pilote et analyse préparés ; collecte réelle et résultats en attente. Zéro participation réelle vérifiée à cette date.** La version `flanker-touch-0.2-pilot` est destinée au pilote. L'identifiant `flanker-touch-1.0` est réservé à la future collecte principale ; il ne signifie pas que le protocole est déjà finalisé. Le récepteur Google Apps Script est préparé, mais son déploiement et la réception réelle dans Google Sheets restent à vérifier.
+**État : protocole principal `flanker-touch-1.0` gelé le 6 décembre 2026 et collecte principale ouverte après un pilote humain positif sur smartphone. Zéro participation réelle principale reçue ; résultats principaux en attente.** Le responsable a confirmé le fonctionnement sans demander d'ajustement, et les 108 essais de sa session tactile ont été vérifiés dans Google avec les statuts `pilot`, `completed` et `committed`. Les pilotes restent exclus de l'analyse principale. Le [protocole final](PROTOCOL-1.0.fr.md) conserve les paramètres et l'analyse déjà approuvés. `collectionOpen` et `protocolFinalized` sont `true` ; le mode pilote séparé conserve `flanker-touch-0.2-pilot`.
 
 ## Objectif et fondement scientifique
 
@@ -24,7 +24,7 @@ La démographie servira à décrire l'échantillon. Une dizaine de personnes ne 
 
 | Élément à compléter après la collecte | État actuel |
 | --- | --- |
-| Nombre de participations principales reçues et vérifiées | En attente ; aucune participation réelle vérifiée |
+| Nombre de participations principales reçues et vérifiées | 0 à cette date ; les pilotes ne sont pas inclus |
 | Nombre de sessions complètes | En attente |
 | Nombre de participants éligibles à l'analyse principale | En attente |
 | Exclusions et motifs, selon les règles définies ci-dessous | En attente |
@@ -41,7 +41,7 @@ La collecte principale est prévue **exclusivement sur smartphone, en orientatio
 
 Le parcours comprend le choix de la langue, la présentation, l'information sur les données, l'accord volontaire, le formulaire, les consignes avec exemples, l'entraînement, les blocs expérimentaux avec pauses, puis l'explication de l'objectif et l'enregistrement. Le participant reçoit la consigne de répondre rapidement en cherchant à être correct. La langue peut être changée avant la phase expérimentale ; elle reste fixe pendant celle-ci.
 
-Le protocole pilote comporte **12 essais d'entraînement**, trois de chacun des quatre motifs, puis **96 essais expérimentaux**, répartis en quatre blocs de 24. Chaque bloc contient six exemplaires de chaque motif, dans un ordre aléatoire à l'intérieur du bloc. Il y a donc 48 essais congruents et 48 incongruents, avec autant de cibles gauche que droite dans chaque condition.
+Le protocole final `flanker-touch-1.0`, conservant les paramètres validés au pilote, comporte **12 essais d'entraînement**, trois de chacun des quatre motifs, puis **96 essais expérimentaux**, répartis en quatre blocs de 24. Chaque bloc contient six exemplaires de chaque motif, dans un ordre aléatoire à l'intérieur du bloc. Il y a donc 48 essais congruents et 48 incongruents, avec autant de cibles gauche que droite dans chaque condition.
 
 | Motif | Direction de la cible centrale | Congruence | Bouton correct | Code |
 | --- | --- | --- | --- | --- |
@@ -54,21 +54,23 @@ Chaque essai commence par une fixation centrale d'environ **500 ms**. Le motif r
 
 La taille, la position, le contraste et l'espacement des flèches restent constants à l'intérieur d'une session. Aucun indice de couleur ne signale la condition ou la bonne réponse. La première pression admissible sur un bouton est retenue ; un contact déjà maintenu ou une réponse supplémentaire ne crée pas une nouvelle réponse. Les contacts doivent être relâchés pour commencer la fixation suivante.
 
-Une sortie d'onglet, une perte de focus, un changement d'orientation incompatible ou une interruption volontaire marque l'essai concerné et déclenche une pause. L'essai planifié reste dans le fichier, avec son motif et l'étape de l'interruption ; il n'est pas remplacé silencieusement. La reprise se fait après une action explicite et le relâchement des contacts. Un abandon conserve une session partielle, distincte d'une session complète. La durée totale, ainsi que l'ergonomie et la compréhension des trois langues, restent à confirmer par un pilote sur un vrai smartphone.
+Une sortie d'onglet, une perte de focus, un changement d'orientation incompatible ou une interruption volontaire marque l'essai concerné et déclenche une pause. L'essai planifié reste dans le fichier, avec son motif et l'étape de l'interruption ; il n'est pas remplacé silencieusement. La reprise se fait après une action explicite et le relâchement des contacts. Un abandon conserve une session partielle, distincte d'une session complète. Le pilote humain sur smartphone a reçu un retour positif. La durée totale n'a pas été mesurée ; aucun nombre de minutes n'est présenté comme validé. Ce pilote ne démontre pas à lui seul la compréhension de chaque traduction par tous les participants.
 
 ## Enregistrement et confidentialité
 
-GitHub Pages héberge les fichiers statiques ; il ne reçoit pas, à lui seul, les réponses. La solution préparée envoie les données par POST à un Web App Google Apps Script. Deux fichiers Google Sheets distincts, à accès restreint, sont prévus : le premier contient l'identité et la démographie ; le second contient les 21 champs d'essais et un registre technique de sessions. Les identifiants de ces fichiers restent dans les propriétés privées du script, jamais dans le site.
+La [collecte principale est publiée sur GitHub Pages](https://henriquefae.github.io/flanker_task/), qui héberge les fichiers statiques sans recevoir, à lui seul, les réponses. Le lien de recrutement est l'URL de base sans `?pilot` ; le [mode pilote](https://henriquefae.github.io/flanker_task/?pilot) reste séparé. L'application envoie les données des deux modes par POST à un Web App Google Apps Script déployé avec l'autorisation explicite du responsable, exécuté sous son compte et accessible sans connexion des répondants. Deux fichiers Google Sheets distincts sont utilisés : le premier contient l'identité et la démographie ; le second contient les 21 champs d'essais et un registre technique de sessions. Après déploiement, l'accès aux deux fichiers a été vérifié : propriétaire uniquement, sans partage. Leurs identifiants restent dans les propriétés privées du script, jamais dans le site.
 
 Le navigateur ne doit annoncer la réception qu'après un accusé serveur valide. Une vérification de disponibilité ne prouve pas qu'une session a été écrite. Une génération de CSV local ne signifie pas « données envoyées ». Des sauvegardes locales séparées des essais et de l'identité sont proposées ; elles doivent être conservées et transmises par un canal privé. Les mécanismes de validation, de reprise et de prévention des doublons sont documentés dans [le guide du récepteur](../backend/README.md).
 
-**La connexion n'est pas encore déployée ni vérifiée sur le compte Google.** Avant le recrutement, il faut vérifier le contenu réellement écrit dans les deux fichiers privés, l'absence de données personnelles dans les essais, les permissions, le retour de confirmation sur mobile et la reprise d'un envoi. Les tests locaux ne prouvent pas la réception sur Google.
+**Le déploiement et une réception technique ont été vérifiés dans Google.** Un navigateur réel a reçu `READY`, puis `SAVED` pour une session fictive marquée `pilot` / `mouse-preview`. La vérification privée a confirmé une identité, 108 essais (12 d'entraînement, 96 expérimentaux en quatre blocs équilibrés), une erreur, une omission, une interruption et une session `committed`. Le renvoi du même identifiant et contenu avec un nouveau nonce, par POST HTTP direct anonyme en Python et sans cookies, a de nouveau obtenu `SAVED`, en conservant exactement une session et 108 essais. Le CSV reçu a été lu par l'analyse Python avec `--kind pilot`, hors du dépôt. Ces événements techniques ne fournissent aucun résultat de la collecte principale.
+
+Le pilote humain ultérieur du responsable a également été vérifié : 108 essais, dont 12 d'entraînement et 96 expérimentaux en quatre blocs de 24, par toucher, avec `session_kind: pilot`, `session_status: completed` et registre `committed`. Le responsable a confirmé que l'expérience fonctionnait, sans demander d'ajustement. Ni ce pilote humain ni la session technique ne comptent parmi les participants principaux. Ces enregistrements peuvent rester dans les fichiers privés sous le statut pilote ; il ne faut pas supprimer des lignes isolées, car le registre de réception réserve des positions fixes.
 
 Selon les choix consignés dans [le registre des décisions](../DECISIONS.md), le responsable supprimera les noms après vérification de la collecte, puis les données individuelles après l'évaluation du cours, y compris les copies privées exportées. Cette suppression nécessite son intervention ; elle n'est pas automatisée par le récepteur. Seuls des résultats agrégés seront publiés. Les CSV, fichiers d'identité, identifiants participants et figures individuelles ne doivent entrer ni dans Git ni dans GitHub Pages.
 
 ## Plan d'analyse défini avant la collecte
 
-Les règles ont été approuvées le 6 décembre 2026 et sont enregistrées dans [la configuration de l'analyse](../analysis/config.json). Elles seront reprises avec la version finale après le pilote. Aucun filtre ou test ne sera choisi pour obtenir une valeur p favorable.
+Les règles ont été approuvées le 6 décembre 2026, conservées sans changement après le pilote positif et figées dans [le protocole final 1.0](PROTOCOL-1.0.fr.md). Elles sont enregistrées dans [la configuration de l'analyse](../analysis/config.json). Aucun filtre ou test ne sera choisi pour obtenir une valeur p favorable.
 
 L'unité d'analyse est **le participant**. Le pilote et les données synthétiques sont analysés séparément et exclus de la collecte principale. Le script exige un choix explicite `--kind main`, `pilot` ou `synthetic`, refuse leur mélange et sépare toujours les versions du protocole et les modalités de réponse. Il n'effectue aucune comparaison entre appareils.
 
@@ -101,7 +103,7 @@ Les figures privées prévues montrent les moyennes congruente et incongruente r
 
 ## Résultats réels
 
-**Collecte en attente : aucune estimation d'effet réel n'est disponible.** Les données synthétiques servent uniquement aux vérifications techniques et ne remplissent aucune case de ce tableau.
+**Collecte ouverte, résultats principaux en attente : aucune estimation d'effet principal n'est disponible.** L'effectif réel principal est nul à cette date. Les données synthétiques et les deux pilotes servent aux vérifications ; ils ne remplissent aucune case d'estimation de ce tableau.
 
 | Résultat de la collecte principale | Valeur |
 | --- | --- |
@@ -120,7 +122,7 @@ Après la collecte, la discussion distinguera l'ampleur estimée, son incertitud
 
 ## Limites prévues
 
-L'échantillon sera petit et recruté par convenance. La participation d'amis, l'absence de sélection aléatoire et les éventuelles exclusions limiteront la généralisation. La tâche courte et le nombre de TR admissibles par personne limitent la précision ; le compromis entre durée et quantité de données sera évalué au pilote, avant de figer la collecte principale.
+L'échantillon sera petit et recruté par convenance. La participation d'amis, l'absence de sélection aléatoire et les éventuelles exclusions limiteront la généralisation. La tâche courte et le nombre de TR admissibles par personne limitent la précision. Les paramètres approuvés ont été conservés après le retour positif du pilote ; sa durée totale n'a pas été mesurée.
 
 La collecte distante ne contrôle pas complètement le bruit, les notifications, la posture ou les distractions. Les smartphones peuvent différer par l'écran, le navigateur, le système et la détection tactile. La taille physique des flèches et la distance de vision ne sont pas mesurées. Le protocole est constant dans l'application, mais les conditions physiques ne sont pas identiques entre appareils. L'équilibrage des cibles gauche et droite ne supprime pas toutes les différences motrices entre pouces.
 
@@ -137,7 +139,7 @@ python -m pip install -r requirements.txt
 python -m http.server 8001 --bind 127.0.0.1 --directory site
 ```
 
-La prévisualisation locale est accessible à `http://127.0.0.1:8001`. La vérification sur un vrai smartphone et celle du récepteur publié restent nécessaires avant le recrutement. Le déploiement publiera uniquement `site/` ; les autres dossiers, les données privées et les sorties individuelles ne doivent pas être copiés sur GitHub Pages.
+La prévisualisation locale sur ordinateur est accessible à `http://127.0.0.1:8001/?pilot`. Le site publié, la réception Google et le pilote humain sur smartphone ont été vérifiés. La collecte principale 1.0 utilise l'URL de base sans `?pilot`. Le déploiement publie uniquement `site/` ; les autres dossiers, les données privées et les sorties individuelles ne doivent pas être copiés sur GitHub Pages.
 
 Pour analyser des exports réels, préparer hors du dépôt une copie des 21 colonnes de la feuille d'essais, contenant uniquement la collecte principale validée dans le registre serveur. Ne pas modifier l'ordre ou les lignes des feuilles de stockage en cours de collecte pour préparer l'analyse. Adapter les chemins privés suivants :
 
@@ -152,13 +154,13 @@ Pour vérifier le fonctionnement avec des données explicitement synthétiques e
 ```powershell
 python -m analysis.generate_synthetic --output 'C:\donnees-privees\flanker\synthetic-input' --participants 10
 python -m analysis.analyze --input 'C:\donnees-privees\flanker\synthetic-input' --output 'C:\donnees-privees\flanker\synthetic-analysis' --kind synthetic
-python -m unittest discover -s tests -p test_analysis.py -v
-node --test tests/core.test.cjs tests/trial-plugin.test.cjs tests/i18n.test.cjs tests/transport.test.cjs backend/receiver.test.cjs
+python -m unittest discover -s tests -p 'test_*.py' -v
+node --test tests/*.test.cjs backend/receiver.test.cjs
 ```
 
-Les tests vérifient notamment l'équilibre, la correspondance cible/réponse, les traductions, les interruptions, les exportations, les calculs appariés et le récepteur simulé. Les tests Python de l'analyse ont été exécutés avec succès. Une simulation ou un test local ne remplace ni une session pilote humaine complète sur téléphone ni la vérification de réception dans Google Sheets.
+Les tests vérifient notamment l'équilibre, la correspondance cible/réponse, les traductions, les interruptions, les exportations, les calculs appariés et le récepteur simulé. Le projet compte 55 tests JavaScript et 24 tests Python approuvés. Le premier envoi technique vers Google a été refusé à cause d'une collision entre l'indice d'essai de jsPsych et l'indice planifié de la tâche ; le callback restaure désormais ce dernier. Un test de régression utilise le callback réel de jsPsych. Aucune donnée de participant réel n'était concernée. L'envoi corrigé a été confirmé dans le navigateur et dans Google ; le renvoi HTTP anonyme a confirmé l'absence de doublon. Le pilote humain sur téléphone a ensuite été terminé, reçu et confirmé positivement par le responsable.
 
-Restent à effectuer : déployer le récepteur et contrôler ses permissions ; vérifier une réception effective ; effectuer le pilote sur smartphone et mesurer la durée ; intégrer les ajustements ; figer la version principale ; publier le site ; puis recueillir et analyser les participations réelles.
+Restent à effectuer : recueillir au moins dix participations réelles principales exploitables, décrire l'échantillon et analyser les données selon le protocole figé. Le site et le récepteur sont publiés, le pilote humain est conclu, la version 1.0 est gelée et la collecte principale est ouverte. Aucun résultat principal n'est encore disponible.
 
 ## Références
 
