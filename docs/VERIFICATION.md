@@ -1,42 +1,42 @@
-# Verificação e liberação da coleta principal
+# Vérification et ouverture de la collecte principale
 
-Data: 6 de dezembro de 2026. Verificações técnicas com dados fictícios e piloto humano separado; nenhuma participação real da coleta principal.
+Date : 6 décembre 2026. Vérifications techniques avec des données fictives et un pilote humain distinct ; aucune participation réelle à la collecte principale (`n_main = 0`).
 
-## Verificações locais concluídas
+## Vérifications locales réalisées
 
-- Agenda equilibrada: 12 tentativas de treino e quatro blocos de 24; seis de cada padrão por bloco.
-- Direção central, código da resposta e correção coerentes para os quatro padrões.
-- Traduções centralizadas e mesmas chaves em português, francês e inglês.
-- Primeira resposta, contatos mantidos, omissões, interrupções em diferentes etapas e limpeza dos temporizadores.
-- CSV com 21 campos permitidos, sem identidade; dados de treino/piloto separados.
-- Pipeline Python com dez participantes sintéticos explicitamente identificados, estatística sobre diferenças individuais e resultados reais pendentes quando não há dados.
-- Receptor simulado: separação das duas planilhas, validação, recibo após leitura de conferência, reenvio sem duplicação e recuperação de falha parcial.
-- Integração do plugin real com payload, transporte por formulário, receptor e recibo executados em ambiente simulado.
-- Sessão completa na prévia do navegador: 12 treinos + 96 tentativas, quatro blocos, pausas, uma pausa voluntária marcada como interrupção, troca fr→en antes dos blocos e idioma bloqueado na fase experimental. Foram usadas identificação fictícia e respostas automatizadas; não são dados de um participante real.
-- Inspeção visual em 390 × 844 e largura de computador. O ambiente da prévia continua sendo um navegador de computador, sem validação do hardware de um smartphone real.
-- Código enviado a `henriquefae/flanker_task`; GitHub Pages ativado por Actions. A publicação terminou com sucesso e a página foi aberta e conferida em `https://henriquefae.github.io/flanker_task/`. A falha inicial por Pages desativado foi resolvida ao habilitá-lo e reexecutar o workflow.
-- Projeto do receptor criado no Apps Script do responsável. Código inserido e conferido por SHA-256 contra o arquivo do repositório, manifesto V8 com escopos explícitos e origem `https://henriquefae.github.io` configurados. A função `setupStudy` terminou com sucesso.
-- Duas planilhas Google nativas distintas verificadas: somente permissão de proprietário, `shared: false`; abas `Identity`, `Trials` e `Sessions` com cabeçalhos corretos, inicialmente vazias. IDs privados não foram gravados no repositório.
-- Receptor publicado após autorização explícita para acesso « Qualquer pessoa ». A checagem `READY` foi recebida no site publicado.
-- O primeiro envio completo real de teste foi recusado antes de gravar: o jsPsych substituía `trial_index` pelo índice global da timeline. A exportação agora restaura o índice planejado da fase. A regressão executa os callbacks reais do aplicativo e o processamento real do jsPsych 8.3.0, incluindo as telas entre blocos. Nenhum dado real foi perdido ou corrigido silenciosamente.
-- Após a correção, uma nova sessão completa no site publicado recebeu `SAVED` e exibiu a confirmação do servidor. A leitura privada das planilhas confirmou exatamente uma identificação separada, 108 tentativas (12 de treino e 96 experimentais), equilíbrio dos quatro blocos e um registro `Sessions: committed/completed`. Resposta incorreta, omissão e interrupção foram preservadas. Identificação fictícia, respostas automatizadas e tipo `pilot/mouse-preview`: esse teste não é um participante real.
-- Reenvio real por POST HTTP anônimo em Python, sem cookies, do mesmo conteúdo e `submission_id`, com um novo nonce: novo recibo `SAVED`, mantendo exatamente uma entrada no registro de sessões e 108 tentativas para esse teste. Nenhuma duplicação.
-- CSV experimental lido a partir das células efetivamente recebidas e processado pelo script Python com `--kind pilot`; arquivos de verificação e saídas mantidos em pasta temporária fora do repositório. Nenhum dado de identificação foi incluído nesse CSV.
-- Permissões das duas planilhas relidas após o envio: somente proprietário, sem compartilhamento público. Os registros técnicos ficam identificados como piloto e não devem ser incluídos na coleta principal.
-- O responsável concluiu o piloto no próprio celular e informou que funcionou. A recepção foi conferida: 108 tentativas, 12 de treino e 96 experimentais, método `touch`, tipo `pilot`, sessão `completed/committed`. A duração total não foi informada nem medida. Não houve ajuste solicitado ao protocolo aprovado.
-- Protocolo principal `flanker-touch-1.0` registrado após esse retorno; coleta principal aberta em `site/config.js`. A URL sem `?pilot` é a de recrutamento. O piloto técnico e o piloto humano continuam separados e excluídos da análise principal.
+- Séquence équilibrée : 12 essais d’entraînement et quatre blocs de 24 ; six présentations de chaque configuration par bloc.
+- Cohérence entre la direction centrale, le code de réponse et l’exactitude pour les quatre configurations.
+- Traductions centralisées, avec les mêmes clés en portugais, en français et en anglais.
+- Première réponse, contacts tactiles maintenus, omissions, interruptions aux différentes étapes et nettoyage des temporisateurs.
+- CSV limité aux 21 champs autorisés, sans données d’identification ; séparation des données d’entraînement et de pilote.
+- Pipeline Python avec dix participants synthétiques explicitement identifiés comme tels, statistiques sur les différences individuelles et résultats réels laissés en attente en l’absence de données.
+- Récepteur simulé : séparation des deux classeurs, validation, accusé de réception après relecture de contrôle, renvoi sans duplication et récupération après un échec partiel.
+- Intégration du plugin réel avec le contenu envoyé, le transport par formulaire, le récepteur et l’accusé de réception, exécutée dans un environnement simulé.
+- Session complète dans la prévisualisation du navigateur : 12 essais d’entraînement + 96 essais expérimentaux, quatre blocs, pauses, une pause volontaire marquée comme interruption, passage fr→en avant les blocs et langue bloquée pendant la phase expérimentale. Une identité fictive et des réponses automatisées ont été utilisées ; il ne s’agit pas des données d’un participant réel.
+- Inspection visuelle au format 390 × 844 et à une largeur d’écran d’ordinateur. L’environnement de prévisualisation reste un navigateur d’ordinateur et ne valide pas le matériel d’un smartphone réel.
+- Code envoyé à `henriquefae/flanker_task` ; GitHub Pages activé par Actions. La publication s’est terminée avec succès et la page a été ouverte et contrôlée à l’adresse `https://henriquefae.github.io/flanker_task/`. L’échec initial dû à la désactivation de Pages a été résolu en activant ce service puis en relançant le workflow.
+- Projet du récepteur créé dans le compte Apps Script du responsable. Code inséré puis vérifié par SHA-256 par comparaison avec le fichier du dépôt, manifeste V8 avec des périmètres d’autorisation explicites et origine `https://henriquefae.github.io` configurés. La fonction `setupStudy` s’est terminée avec succès.
+- Deux classeurs Google Sheets natifs distincts contrôlés : autorisation réservée au propriétaire, `shared: false` ; onglets `Identity`, `Trials` et `Sessions` avec les en-têtes corrects, initialement vides. Les identifiants privés n’ont pas été enregistrés dans le dépôt.
+- Récepteur publié après autorisation explicite de l’accès « Tout le monde ». La réponse de contrôle `READY` a été reçue sur le site publié.
+- Le premier envoi complet de test au service déployé a été refusé avant tout enregistrement : jsPsych remplaçait `trial_index` par l’indice global de la séquence. L’exportation rétablit désormais l’indice planifié pour la phase. Le test de régression exécute les fonctions de rappel réelles de l’application et le traitement réel de jsPsych 8.3.0, y compris les écrans entre les blocs. Aucune donnée réelle n’a été perdue ni corrigée silencieusement.
+- Après la correction, une nouvelle session complète sur le site publié a reçu `SAVED` et affiché la confirmation du serveur. La lecture privée des classeurs a confirmé exactement un enregistrement d’identification séparé, 108 essais (12 d’entraînement et 96 expérimentaux), l’équilibre des quatre blocs et un enregistrement `Sessions: committed/completed`. La réponse incorrecte, l’omission et l’interruption ont été conservées. Identité fictive, réponses automatisées et type `pilot/mouse-preview` : ce test ne constitue pas un participant réel.
+- Renvoi effectif par POST HTTP anonyme en Python, sans cookies, du même contenu et du même `submission_id`, avec un nouveau nonce : nouvel accusé `SAVED`, avec toujours exactement une entrée dans le registre des sessions et 108 essais pour ce test. Aucune duplication.
+- CSV expérimental lu à partir des cellules effectivement reçues et traité par le script Python avec `--kind pilot` ; fichiers de vérification et sorties conservés dans un dossier temporaire en dehors du dépôt. Aucune donnée d’identification n’a été incluse dans ce CSV.
+- Autorisations des deux classeurs relues après l’envoi : accès réservé au propriétaire, sans partage public. Les enregistrements techniques restent identifiés comme pilotes et ne doivent pas être inclus dans la collecte principale.
+- Le responsable a terminé le pilote sur son propre téléphone et a indiqué qu’il fonctionnait. La réception a été contrôlée : 108 essais, 12 d’entraînement et 96 expérimentaux, méthode `touch`, type `pilot`, session `completed/committed`. La durée totale n’a été ni communiquée ni mesurée. Aucun ajustement du protocole approuvé n’a été demandé.
+- Protocole principal `flanker-touch-1.0` consigné après ce retour ; collecte principale ouverte dans `site/config.js`. L’URL sans `?pilot` est celle du recrutement. Le pilote technique et le pilote humain restent distincts et exclus de l’analyse principale.
 
-## Resultados dos comandos
+## Résultats des commandes
 
-`node --test tests/*.test.cjs backend/receiver.test.cjs`: 55 testes aprovados.
+`node --test tests/*.test.cjs backend/receiver.test.cjs` : 55 tests réussis.
 
-Análise Python: 15 testes aprovados. Fronteira pública: nove testes aprovados. O ramo de rejeição de link simbólico foi verificado com simulação de tipo, pois a criação de symlinks não estava disponível ao processo no Windows.
+Analyse Python : 15 tests réussis. Périmètre public : neuf tests réussis. La branche de rejet des liens symboliques a été vérifiée par simulation du type de chemin, car le processus ne pouvait pas créer de liens symboliques sous Windows.
 
-A verificação estrutural em `tools/verify_public.py`: 14 arquivos, 141 verificações aprovadas e zero falhas. Ela controla a lista de arquivos públicos e referências locais. Ela não é um detector de nomes de pessoas dentro de código permitido; a revisão de conteúdo e a separação física dos dados continuam necessárias.
+Vérification structurelle par `tools/verify_public.py` : 14 fichiers, 141 contrôles réussis et aucun échec. Elle contrôle la liste des fichiers publics et les références locales. Elle ne détecte pas les noms de personnes dans le code autorisé ; la révision du contenu et la séparation physique des données restent nécessaires.
 
-## Verificações ainda pendentes
+## Vérifications encore en attente
 
-- O botão de backup opcional foi acionado no navegador e a interface confirmou a solicitação. A ferramenta de captura de download travou, e não foi possível confirmar o arquivo no disco por essa ferramenta. O conteúdo CSV e sua leitura em Python foram verificados nos testes; o download efetivo permanece sem confirmação. O recebimento automático principal foi confirmado e não depende desse backup.
-- Coleta de pelo menos dez participantes reais da fase principal e análise dos resultados. Nenhuma sessão principal havia sido recebida no momento da abertura.
+- Le bouton de sauvegarde facultative a été actionné dans le navigateur et l’interface a confirmé la demande. L’outil de capture du téléchargement s’est bloqué et n’a pas permis de confirmer la présence du fichier sur le disque. Le contenu du CSV et sa lecture en Python ont été vérifiés dans les tests ; le téléchargement effectif reste non confirmé. La réception automatique principale a été confirmée et ne dépend pas de cette sauvegarde.
+- Collecte d’au moins dix participants réels pour la phase principale et analyse des résultats. Aucune session principale n’avait été reçue au moment de l’ouverture.
 
-`site/config.js` identifica a coleta principal como `main` / `flanker-touch-1.0`; a URL com `?pilot` preserva sessões de teste separadas. Nenhum resultado sintético ou de piloto foi inserido como resultado principal no relatório científico ou na apresentação pública.
+`site/config.js` identifie la collecte principale par `main` / `flanker-touch-1.0` ; l’URL avec `?pilot` conserve des sessions de test séparées. Aucun résultat synthétique ou de pilote n’a été présenté comme résultat principal dans le rapport scientifique ou la présentation publique.

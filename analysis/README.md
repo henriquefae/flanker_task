@@ -28,7 +28,7 @@ Un dossier d'entrée existant mais vide produit un compte rendu « résultats r�
 
 ## Règles statistiques
 
-L'unité d'analyse est le participant. Entraînement et essais interrompus sont exclus. Le TR principal est la moyenne des réponses correctes entre 200 et 1 500 ms, bornes incluses. Une omission conserve un TR absent. Les réponses anticipées sont comptées séparément. La session doit avoir 96 essais planifiés, même si certains ont été interrompus, un équilibre exact des blocs et au moins 12 TR corrects valides par condition.
+L'unité d'analyse est le participant. Entraînement et essais interrompus sont exclus. Le TR principal est la moyenne des réponses correctes entre 200 et 1 500 ms, bornes incluses. Une omission conserve un TR absent. Les réponses anticipées sont comptées séparément. La phase expérimentale doit comporter 96 essais planifiés, même si certains ont été interrompus, un équilibre exact des blocs et au moins 12 TR corrects valides par condition.
 
 Pour chaque participant, on soustrait la moyenne congruente de la moyenne incongruente. L'effet de groupe est la moyenne non pondérée de ces différences, avec un IC t à 95 % et un test t apparié bilatéral contre zéro. Aucune sélection de filtre ou de test selon la significativité. Si une différence ne peut pas être estimée ou si le test est dégénéré, son statut est explicite et aucune valeur p n'est inventée.
 

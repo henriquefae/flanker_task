@@ -2,11 +2,11 @@
 
 **Version gelée le 6 décembre 2026, avant la collecte principale.** Ce document fixe les paramètres du protocole et les règles d'analyse approuvés par le responsable, conservés après son retour positif au pilote humain sur smartphone. Aucun ajustement n'a été demandé. La session humaine pilote a été reçue et vérifiée : 108 essais, dont 12 d'entraînement et 96 expérimentaux en quatre blocs de 24, modalité tactile, type `pilot`, session `completed`, registre `committed`. Sa durée totale n'a pas été mesurée.
 
-La collecte principale utilise `session_kind: main`, `input_method: touch` et `protocol_version: flanker-touch-1.0`. À la date du gel, **zéro participation réelle principale a été reçue**. Les résultats restent en attente. Le test technique fictif et le pilote humain restent exclus de l'effectif et des résultats principaux.
+La collecte principale utilise `session_kind: main`, `input_method: touch` et `protocol_version: flanker-touch-1.0`. À la date du gel, **aucune participation réelle à la collecte principale n'avait encore été reçue**. Les résultats restent en attente. Le test technique fictif et le pilote humain restent exclus de l'effectif et des résultats principaux.
 
 ## Question et plan
 
-Question : les distracteurs incompatibles avec une flèche centrale augmentent-ils le temps de réaction et la fréquence d'erreurs ? Le plan est intra-individuel : chaque participant répond dans les conditions congruente et incongruente. L'objectif est de recruter au moins dix participants réels exploitables dans un échantillon de convenance, par lien partagé à des amis. La démographie sert à la description ; aucune comparaison entre professions, âges ou appareils n'est prévue.
+Question : les distracteurs incompatibles avec une flèche centrale augmentent-ils le temps de réaction et la fréquence d'erreurs ? Le plan est intra-individuel : chaque participant répond dans les conditions congruente et incongruente. L'objectif est de recueillir des données exploitables provenant d'au moins dix participants réels dans un échantillon de convenance, par lien partagé à des amis. La démographie sert à la description ; aucune comparaison entre professions, âges ou appareils n'est prévue.
 
 Il s'agit d'une adaptation à flèches et réponses tactiles, pas d'une reproduction exacte de l'étude originale à lettres d'[Eriksen et Eriksen (1974)](https://doi.org/10.3758/BF03203267). La tâche n'a pas de finalité clinique. La direction attendue de l'effet est expliquée seulement à la fin de la participation.
 
@@ -72,7 +72,7 @@ Un dénominateur nul produit une valeur absente. Les taux de groupe donnent un p
 
 ## Versions et lien de recrutement
 
-La [URL de base sans `?pilot`](https://henriquefae.github.io/flanker_task/) lance la collecte principale. La configuration finale utilise `collectionOpen: true`, `protocolFinalized: true` et `finalProtocolVersion: 'flanker-touch-1.0'`.
+[L'URL de base sans `?pilot`](https://henriquefae.github.io/flanker_task/) lance la collecte principale. La configuration finale utilise `collectionOpen: true`, `protocolFinalized: true` et `finalProtocolVersion: 'flanker-touch-1.0'`.
 
 Le [mode `?pilot`](https://henriquefae.github.io/flanker_task/?pilot) reste séparé avec `flanker-touch-0.2-pilot`, afin de préserver les sessions de vérification. La valeur de version pilote et l'indicateur de brouillon conservés dans le module de base concernent ce mode ; l'application attribue la version principale 1.0 depuis la configuration finale. Les paramètres sont identiques et les deux modes utilisent l'envoi automatique. La prévisualisation `mouse-preview` n'est autorisée qu'en pilote.
 
