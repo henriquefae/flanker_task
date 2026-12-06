@@ -1,17 +1,17 @@
 # Publicação no GitHub Pages e implantação no Google
 
-Destino escolhido: novo repositório público `henriquefae/flanker-cognition`. Link esperado após publicação: `https://henriquefae.github.io/flanker-cognition/`. Este endereço só estará ativo depois de confirmar a implantação; sua presença neste guia não comprova publicação.
+Destino confirmado: repositório público `henriquefae/flanker_task`, já criado e vazio. Link esperado após publicação: `https://henriquefae.github.io/flanker_task/`. Este endereço só estará ativo depois de confirmar a implantação; sua presença neste guia não comprova publicação.
 
 ## Publicar a prévia do piloto
 
-1. Crie o repositório público `flanker-cognition` na conta `henriquefae`, vazio, sem adicionar README ou licença pelo site.
+1. Use o repositório público `flanker_task` da conta `henriquefae`, já criado e vazio, sem adicionar README ou licença pelo site antes do primeiro envio.
 2. Na pasta local do projeto, depois de conferir que não contém dados pessoais de participantes:
 
    ```powershell
    git init -b main
    git add README.md DECISIONS.md .gitignore .github site backend analysis docs tests tools requirements.txt
    git commit -m "Prepare mobile Flanker pilot and reproducible analysis"
-   git remote add origin https://github.com/henriquefae/flanker-cognition.git
+   git remote add origin https://github.com/henriquefae/flanker_task.git
    git push -u origin main
    ```
 

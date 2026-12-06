@@ -4,6 +4,8 @@ Experiência comportamental em português, francês e inglês, com apresentaçã
 
 **Estado atual:** versão para piloto. Nenhum resultado real está disponível. O código do receptor Google Apps Script está preparado; a implantação e a confirmação de recebimento no Google precisam ser verificadas antes de recrutar. A coleta principal permanece fechada em `site/config.js`.
 
+Destino confirmado: [henriquefae/flanker_task](https://github.com/henriquefae/flanker_task), repositório já criado e vazio. O endereço esperado do site é [henriquefae.github.io/flanker_task](https://henriquefae.github.io/flanker_task/), ainda pendente de publicação e verificação.
+
 ## Abrir a prévia
 
 Na pasta do projeto, com Python instalado:

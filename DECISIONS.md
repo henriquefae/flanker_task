@@ -16,15 +16,19 @@ Les choix ci-dessous ont été faits par Henrique Galizzi Faé le 6 décembre 20
 | Analyse approuvée | Moyenne des RT corrects de 200 à 1 500 ms ; entraînement et interruptions exclus ; session complète et au moins 12 RT admissibles par condition ; comparaison intra-individuelle, test t apparié bilatéral et IC à 95 %. Erreurs et omissions décrites séparément. |
 | Pilote | Séparé de la collecte principale ; ajustements et version finale à confirmer après essai. |
 | Rapport et présentation | Français ; interface participante en `pt-BR`, `fr` et `en`. |
-| Publication choisie | Nouveau dépôt public `henriquefae/flanker-cognition` et GitHub Pages ; publication à vérifier. |
+| Publication choisie | Dépôt public confirmé `henriquefae/flanker_task`, déjà créé et vide ; GitHub Pages prévu à `https://henriquefae.github.io/flanker_task/` ; publication à effectuer et à vérifier. |
 | Configuration Google | Le responsable souhaite être guidé pour déployer le récepteur maintenant. |
 | Responsable et contact public | Henrique Galizzi Faé ; henrique.fae@polytechnique.edu. |
 | Conservation choisie | Supprimer les noms après vérification de la collecte ; supprimer les données individuelles après l'évaluation du cours ; ne conserver publiquement que des résultats agrégés. |
 
+## Changement de destination de publication
+
+Le 6 décembre 2026, le responsable a confirmé le dépôt existant et vide `henriquefae/flanker_task`, en remplacement du nom précédemment envisagé `flanker-cognition`. Cette modification concerne uniquement la destination de publication. À ce stade, ni la publication du site ni le déploiement Apps Script ne sont confirmés.
+
 ## Points restant à finaliser
 
 - Déployer le récepteur Apps Script sur le compte Google du responsable et vérifier la réception réelle.
-- Créer le dépôt GitHub choisi et publier uniquement le dossier `site/` sur Pages.
+- Envoyer le projet au dépôt confirmé `henriquefae/flanker_task` et publier uniquement le dossier `site/` sur Pages.
 - Réaliser le pilote sur un vrai smartphone, confirmer la durée et les éventuels ajustements.
 - Figer le protocole de collecte principale avant le recrutement.
 - Recueillir les participations réelles. Aucun résultat réel n'est disponible à ce stade.

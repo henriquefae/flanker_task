@@ -27,7 +27,7 @@ A verificação estrutural em `tools/verify_public.py`: 14 arquivos, 141 verific
 
 - O botão de download foi acionado no navegador e a interface confirmou a solicitação. A ferramenta de captura de download travou, e não foi possível confirmar o arquivo no disco por essa ferramenta. O conteúdo CSV e sua leitura em Python foram verificados nos testes; o download efetivo deve ser conferido no piloto do smartphone.
 - Implantação Apps Script, permissões das planilhas e confirmação de uma sessão realmente gravada no Google. Os testes com planilhas simuladas não comprovam a recepção real.
-- Publicação no novo repositório `henriquefae/flanker-cognition` e sucesso da implantação do GitHub Pages.
+- Envio ao repositório confirmado `henriquefae/flanker_task`, já criado e vazio, e sucesso da implantação do GitHub Pages em `https://henriquefae.github.io/flanker_task/`. Publicação ainda pendente de verificação.
 - Piloto humano em smartphone real: toque com dois polegares, orientação, notificações/foco, compreensão das instruções, duração, download e envio.
 - Revisão do piloto pelo responsável e registro da versão final antes de abrir a coleta principal.
 
