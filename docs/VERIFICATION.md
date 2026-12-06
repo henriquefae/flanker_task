@@ -15,7 +15,8 @@ Data: 6 de dezembro de 2026. Nenhuma participação real foi usada nesta verific
 - Sessão completa na prévia do navegador: 12 treinos + 96 tentativas, quatro blocos, pausas, uma pausa voluntária marcada como interrupção, troca fr→en antes dos blocos e idioma bloqueado na fase experimental. Foram usadas identificação fictícia e respostas automatizadas; não são dados de um participante real.
 - Inspeção visual em 390 × 844 e largura de computador. O ambiente da prévia continua sendo um navegador de computador, sem validação do hardware de um smartphone real.
 - Código enviado a `henriquefae/flanker_task`; GitHub Pages ativado por Actions. A publicação terminou com sucesso e a página foi aberta e conferida em `https://henriquefae.github.io/flanker_task/`. A falha inicial por Pages desativado foi resolvida ao habilitá-lo e reexecutar o workflow.
-- Projeto do receptor criado no Apps Script do responsável. Código inserido e conferido por cópia integral, manifesto V8 com escopos explícitos e origem `https://henriquefae.github.io` configurados. Autorização Google e implantação ainda pendentes.
+- Projeto do receptor criado no Apps Script do responsável. Código inserido e conferido por SHA-256 contra o arquivo do repositório, manifesto V8 com escopos explícitos e origem `https://henriquefae.github.io` configurados. A função `setupStudy` terminou com sucesso.
+- Duas planilhas Google nativas distintas verificadas: somente permissão de proprietário, `shared: false`; abas `Identity`, `Trials` e `Sessions` com cabeçalhos corretos e ainda sem registros. IDs privados não foram gravados no repositório.
 
 ## Resultados dos comandos
 
@@ -28,7 +29,7 @@ A verificação estrutural em `tools/verify_public.py`: 14 arquivos, 141 verific
 ## Verificações ainda pendentes
 
 - O botão de download foi acionado no navegador e a interface confirmou a solicitação. A ferramenta de captura de download travou, e não foi possível confirmar o arquivo no disco por essa ferramenta. O conteúdo CSV e sua leitura em Python foram verificados nos testes; o download efetivo deve ser conferido no piloto do smartphone.
-- Implantação Apps Script, permissões das planilhas e confirmação de uma sessão realmente gravada no Google. Os testes com planilhas simuladas não comprovam a recepção real.
+- Implantação pública do receptor Apps Script e confirmação de uma sessão realmente gravada no Google. A estrutura e as permissões privadas já foram conferidas, mas isso não comprova o envio pelo site.
 - Piloto humano em smartphone real: toque com dois polegares, orientação, notificações/foco, compreensão das instruções, duração, download e envio.
 - Revisão do piloto pelo responsável e registro da versão final antes de abrir a coleta principal.
 
