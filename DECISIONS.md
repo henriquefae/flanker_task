@@ -18,16 +18,17 @@ Les choix ci-dessous ont été faits par Henrique Galizzi Faé le 6 décembre 20
 | Rapport et présentation | Français ; interface participante en `pt-BR`, `fr` et `en`. |
 | Publication choisie | Dépôt public `henriquefae/flanker_task` ; pilote publié et vérifié sur `https://henriquefae.github.io/flanker_task/`. |
 | Configuration Google | Le responsable souhaite être guidé pour déployer le récepteur maintenant. |
+| Accès au récepteur confirmé | Après discussion de la quota et des alternatives, le responsable a explicitement autorisé l'accès « Anyone », exécuté sous son compte, pour recevoir automatiquement les participations sans connexion Google des répondants. Les fichiers restent privés ; le risque résiduel d'abus de l'URL est accepté pour ce petit groupe connu. |
 | Responsable et contact public | Henrique Galizzi Faé ; henrique.fae@polytechnique.edu. |
 | Conservation choisie | Supprimer les noms après vérification de la collecte ; supprimer les données individuelles après l'évaluation du cours ; ne conserver publiquement que des résultats agrégés. |
 
 ## Changement de destination de publication
 
-Le 6 décembre 2026, le responsable a confirmé le dépôt existant et vide `henriquefae/flanker_task`, en remplacement du nom précédemment envisagé `flanker-cognition`. Le code a ensuite été envoyé et le pilote publié avec succès sur Pages. Le déploiement Apps Script et la réception réelle restent à vérifier.
+Le 6 décembre 2026, le responsable a confirmé le dépôt existant et vide `henriquefae/flanker_task`, en remplacement du nom précédemment envisagé `flanker-cognition`. Le code et le pilote sont publiés sur Pages. Le récepteur Apps Script a été déployé après autorisation explicite ; la réception réelle reste à vérifier.
 
 ## Points restant à finaliser
 
-- Déployer le récepteur Apps Script sur le compte Google du responsable et vérifier la réception réelle.
+- Vérifier la réception réelle du récepteur Apps Script déployé.
 - Réaliser le pilote sur un vrai smartphone, confirmer la durée et les éventuels ajustements.
 - Figer le protocole de collecte principale avant le recrutement.
 - Recueillir les participations réelles. Aucun résultat réel n'est disponible à ce stade.
