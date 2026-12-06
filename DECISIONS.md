@@ -30,7 +30,7 @@ Le 6 décembre 2026, le responsable a confirmé le dépôt existant et vide `hen
 
 Le navigateur a reçu `READY`, puis `SAVED` pour une session fictive `pilot` / `mouse-preview`. Pour ce test, Google Sheets contient une identité, 108 essais (12 d'entraînement et 96 expérimentaux, quatre blocs équilibrés) et une session `committed`. Le test comprend une erreur, une omission et une interruption. Le renvoi du même identifiant et contenu avec un nouveau nonce, par POST HTTP direct anonyme en Python et sans cookies, a retourné `SAVED` en conservant exactement une session et 108 essais. L'export reçu a été lu par l'analyse Python avec `--kind pilot`, dans un emplacement privé hors du Git.
 
-Un premier envoi technique a été refusé à cause d'une collision de `trial_index` avec jsPsych ; le rétablissement de l'indice planifié est corrigé et couvert par un test de régression utilisant la fonction de rappel réelle. Aucune donnée de participant réel n'a été perdue. Le projet compte 55 tests JavaScript et 24 tests Python approuvés.
+Un premier envoi technique a été refusé à cause d'une collision de `trial_index` avec jsPsych ; le rétablissement de l'indice planifié est corrigé et couvert par un test de régression utilisant la fonction de rappel réelle. Aucune donnée de participant réel n'a été perdue. La validation antérieure à `feedback-1.1` comptait 55 tests JavaScript et 24 tests Python approuvés.
 
 ## Gel du protocole et ouverture de la collecte principale
 
@@ -38,7 +38,17 @@ Le 6 décembre 2026, le responsable a terminé le pilote sur son smartphone et a
 
 Les paramètres du protocole et les règles d'analyse déjà approuvés sont figés dans [le protocole final `flanker-touch-1.0`](docs/PROTOCOL-1.0.fr.md). La configuration principale utilise `collectionOpen: true`, `protocolFinalized: true` et `finalProtocolVersion: 'flanker-touch-1.0'`. Le lien de recrutement est [l'URL de base sans `?pilot`](https://henriquefae.github.io/flanker_task/). Le mode `?pilot` conserve `flanker-touch-0.2-pilot` et reste exclu de la collecte principale ; les deux modes utilisent l'envoi automatique.
 
-Le test technique et le pilote humain ne comptent pas parmi les participations principales. L'effectif réel `main` est actuellement nul et les résultats principaux restent en attente. Ne pas supprimer des lignes isolées des feuilles pour retirer les pilotes : le registre réserve des positions fixes. Toute modification scientifique ultérieure exige une nouvelle version explicite.
+Le test technique et le pilote humain ne comptent pas parmi les participations principales. La collecte principale est désormais en cours et le responsable signale que des données ont déjà été recueillies ; aucun effectif ni résultat individuel n’est publié ici. Les résultats scientifiques restent à établir. Ne pas supprimer des lignes isolées des feuilles pour retirer les pilotes : le registre réserve des positions fixes. Toute modification scientifique ultérieure exige une nouvelle version explicite.
+
+## Retour final demandé après le début de la collecte
+
+Le responsable a demandé deux classements finaux : bonnes réponses et temps moyen des bonnes réponses valides, exprimés en pourcentages par rapport aux autres sessions complètes comparables. Les 12 essais d’entraînement sont exclus de la note, du temps moyen et des deux classements ; seuls les 96 essais expérimentaux comptent. Les comparaisons sont disponibles dès qu’il existe une autre référence éligible, sans afficher son effectif. Les égalités restent séparées et ne comptent pas comme meilleures.
+
+Le responsable a également précisé que tout délai dépassé sans réponse doit compter comme incorrect dans la note `C/96`, même en cas d’interruption ultérieure. Le total affiché des réponses incorrectes comprend donc les omissions ; la ligne « dont délai dépassé » en indique le sous-ensemble. Les anticipations et interruptions sont présentées à part, avec une superposition possible entre omission et interruption. Cette règle d’affichage ne modifie pas les taux scientifiques d’erreur et d’omission du protocole gelé, ni les TR bruts.
+
+Cette évolution est versionnée `feedback-1.1`, distinctement de `flanker-touch-1.0`. Elle intervient uniquement après une session complète, sans changer les stimuli, la collecte ni l’analyse déjà approuvée. Le classement d’exactitude exige l’absence d’interruption et d’anticipation ; celui de rapidité exige au moins 12 bonnes réponses valides par condition et utilise la moyenne arrondie à la milliseconde. La nouvelle feuille privée `Feedback` conserve le premier instantané sans noms et les effectifs privés ; les feuilles brutes existantes ne sont pas réécrites. Les détails et limites figurent dans [la spécification du retour final](docs/FEEDBACK-1.1.fr.md).
+
+Le 6 décembre 2026 à 19 h 15, heure de Paris, le récepteur a été mis à jour en version 2 sur le même déploiement et la même URL. Deux requêtes HTTP anonymes `feedback` sur le pilote technique fictif déjà enregistré ont reçu `FEEDBACK` et le même instantané. Aucun nouveau participant n’a été créé ; la lecture de contrôle a confirmé l’identité de toutes les anciennes cellules de `Identity`, `Trials` et `Sessions` avec la copie en mémoire antérieure. La feuille `Feedback` existe dans le fichier privé. L’interface `feedback-1.1` a été publiée sur Pages et vérifiée dans un navigateur d’ordinateur avec une session pilote fictive complète. Aucun nouveau test de cette interface sur smartphone réel n’est attesté.
 
 ## Travail restant
 

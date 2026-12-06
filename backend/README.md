@@ -12,7 +12,7 @@ Le premier envoi technique a été rejeté à cause d'une collision entre le `tr
 
 Une seconde session, correspondant au pilote humain du responsable sur smartphone, a également été confirmée : 108 essais, 12 d'entraînement, 96 expérimentaux en quatre blocs de 24, `input_method: touch`, `session_kind: pilot`, `session_status: completed` et registre `committed`. Le responsable a indiqué que l'expérience fonctionnait, sans demander d'ajustement ; la durée totale n'a pas été mesurée.
 
-Les deux pilotes restent exclus de la collecte principale et peuvent être conservés avec ce marquage. Ne pas supprimer de lignes isolées pour les retirer : le registre des sessions réserve des positions fixes. Aucune participation réelle `main` n'a été reçue à ce stade. Le pilote conserve `flanker-touch-0.2-pilot` ; la collecte principale utilise la version finale [`flanker-touch-1.0`](../docs/PROTOCOL-1.0.fr.md).
+Les deux pilotes restent exclus de la collecte principale et peuvent être conservés avec ce marquage. Ne pas supprimer de lignes isolées pour les retirer : le registre des sessions réserve des positions fixes. La collecte principale est en cours et le responsable signale que des données ont déjà été reçues ; aucun effectif ni résultat individuel n’est publié ici. Le pilote conserve `flanker-touch-0.2-pilot` ; la collecte principale utilise la version finale [`flanker-touch-1.0`](../docs/PROTOCOL-1.0.fr.md).
 
 ## Configuration par le propriétaire — reproduction ou nouveau déploiement
 
@@ -73,13 +73,33 @@ La réponse HTML utilise `window.top.postMessage` avec l'origine exacte configur
 }
 ```
 
-L'interface ne doit afficher une confirmation qu'après réception de `ok: true` avec le nonce et l'identifiant attendus, provenant d'un domaine d'exécution Google préalablement vérifié lors du test du déploiement. Le service HTML peut créer un iframe interne ; `event.source` ne correspond donc pas toujours à l'iframe externe. Utiliser un nonce imprévisible et vérifier l'origine exacte observée lors du déploiement, sans accepter un domaine sur la seule présence d'une sous-chaîne. L'accusé de réception contient uniquement des identifiants aléatoires et des codes statiques. Aucun nom, âge, réponse expérimentale ou identifiant de fichier de calcul n'est renvoyé.
+L'interface ne doit afficher une confirmation qu'après réception de `ok: true` avec le nonce et l'identifiant attendus, provenant d'un domaine d'exécution Google préalablement vérifié lors du test du déploiement. Le service HTML peut créer un iframe interne ; `event.source` ne correspond donc pas toujours à l'iframe externe. Utiliser un nonce imprévisible et vérifier l'origine exacte observée lors du déploiement, sans accepter un domaine sur la seule présence d'une sous-chaîne. L'accusé `SAVED` contient uniquement des identifiants aléatoires et des codes statiques. Le retour distinct `FEEDBACK` décrit plus bas ajoute des résultats propres et des comparaisons agrégées. Aucun nom, âge, essai brut, identifiant d’autrui ou identifiant de fichier de calcul n'est renvoyé.
 
 Une vérification préalable envoie `{action:'health', reply_origin:location.origin, reply_nonce:crypto.randomUUID()}` par le même formulaire et doit recevoir `ok:true`, `code:'READY'`, `id:''`. Elle ouvre les fichiers de calcul et vérifie les en-têtes, mais ne lit ni ne renvoie les enregistrements des participants. **READY ne prouve pas qu'une session a été enregistrée.**
 
 Ne pas utiliser `fetch(..., {mode:'no-cors'})` comme preuve de réussite : une réponse opaque ne confirme pas l'enregistrement. En cas de panne réseau ou de dépassement du délai d'attente, les données restent dans le navigateur tant que la page est ouverte, et l'utilisateur peut réessayer sans dupliquer les enregistrements. Le site ne doit pas quitter la page pendant une tentative d'envoi.
 
 Le [service HTML utilise un environnement isolé en iframe](https://developers.google.com/apps-script/guides/html/restrictions). `ALLOWALL` permet d'intégrer la réponse ; il ne rend pas le fichier de calcul public. Voir [HtmlOutput](https://developers.google.com/apps-script/reference/html/html-output#setxframeoptionsmodemode) et [postMessage](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage).
+
+## Retour final distinct — feedback-1.1
+
+Cette évolution a été demandée après le début de la collecte. Le récepteur a été mis à jour en version 2 sur le même déploiement et la même URL le 6 décembre 2026 à 19 h 15, heure de Paris. Après un `SAVED` vérifié, le navigateur peut transmettre une seconde requête avec le même contenu complet et les mêmes identifiants, mais `action: 'feedback'` et un nouveau nonce. Le serveur vérifie la soumission enregistrée et son empreinte avant de répondre `code: 'FEEDBACK'` avec l’objet `feedback`. L’échec de cette comparaison ne transforme pas un `SAVED` antérieur en échec d’enregistrement.
+
+Seules les sessions `completed` reçoivent ce retour ; une session partielle produit `FEEDBACK_UNAVAILABLE` sans créer la feuille de retour. La note et les deux classements utilisent exclusivement les 96 essais expérimentaux, jamais les 12 essais d’entraînement. Tout délai dépassé sans réponse compte dans `score.errors` et `score.omissions`, y compris si une interruption survient ensuite ; il peut donc aussi figurer dans `score.interruptions`. Les omissions sont un sous-ensemble des incorrectes, et les compteurs ne doivent pas être additionnés comme des catégories exclusives. Les règles d’analyse scientifique des omissions et interruptions restent inchangées.
+
+Le retour comporte `version: 'feedback-1.1'`, `prepared_at`, `score` et deux comparaisons `accuracy` et `speed`. Une comparaison utilise `status: 'ready'`, `'no_reference'`, `'ineligible'` ou `'pilot'`, avec `percentile` et `tie_pct` ou des valeurs absentes. Le pourcentage principal est strict : notes d’autrui plus faibles pour l’exactitude, temps moyens d’autrui plus longs pour la rapidité. Les égalités sont annoncées à part. Aucun effectif de référence n’est renvoyé au navigateur. Les références sont seulement d’autres sessions principales 1.0 tactiles, complètes, équilibrées et confirmées ; la rapidité exige au moins 12 bonnes réponses valides par condition, l’exactitude aucune anticipation ni interruption.
+
+La première demande vérifiée crée au besoin une **nouvelle feuille privée `Feedback`** dans le fichier des essais. Son en-tête est :
+
+```text
+submission_id, participant_id, payload_hash, feedback_version, prepared_at,
+accuracy_reference_n, accuracy_lower, accuracy_ties,
+speed_reference_n, speed_slower, speed_ties, feedback_json
+```
+
+Cette feuille conserve le premier instantané, sans noms ni essais bruts ; les effectifs et comptages de référence restent privés. Les nouvelles tentatives identiques renvoient le même instantané. Les feuilles existantes `Identity`, `Trials` et `Sessions` restent intactes. Les anciennes sessions principales éligibles peuvent servir de références sans réécriture de leurs cellules. `Feedback` ne doit pas être exportée dans le CSV d’analyse ni publiée et relève de la même suppression des données individuelles après l’évaluation du cours. Voir [la spécification complète](../docs/FEEDBACK-1.1.fr.md).
+
+Le code déployé comporte 657 lignes et son empreinte SHA-256, vérifiée dans l’éditeur, est `cc68502d03b83bf86f3129ffffea620bd8d6fd78dee19528866d9a95b6171e93`. Deux requêtes HTTP anonymes `action: 'feedback'` sur le **pilote technique fictif déjà enregistré** ont reçu `FEEDBACK` et le même instantané. Aucun nouveau participant n’a été créé. La lecture ultérieure de toutes les anciennes cellules de `Identity`, `Trials` et `Sessions` les a trouvées identiques à la copie en mémoire antérieure. La nouvelle feuille `Feedback` existe dans le fichier privé. Aucun effectif ni résultat individuel n’est publié ici. L’interface `feedback-1.1` a été publiée sur Pages et vérifiée avec un pilote fictif sur ordinateur. Une vérification complémentaire sur smartphone réel reste à effectuer.
 
 ## Renvois et échecs partiels
 
@@ -109,4 +129,4 @@ Le contact du responsable, les conditions de participation, les règles de conse
 
 ## Vérification locale du code
 
-À la racine du projet, exécuter `node --test tests/core.test.cjs backend/receiver.test.cjs`. Ces tests utilisent des objets simulés en mémoire : ils vérifient la séparation des fichiers de calcul, le schéma, la validation, la prévention des doublons, les échecs partiels, les renvois, les formules et les accusés de réception. L'ensemble du projet compte 55 tests JavaScript et 24 tests Python approuvés. Les tests locaux n'accèdent à aucun compte Google ; l'enregistrement, le renvoi HTTP et le pilote humain sur smartphone décrits ci-dessus ont été vérifiés séparément. Aucun pilote n'est compté comme observation de la collecte principale.
+À la racine du projet, exécuter `node --test tests/*.test.cjs backend/receiver.test.cjs`. Ces tests utilisent des objets simulés en mémoire : ils vérifient la séparation des fichiers de calcul, le schéma, la validation, la prévention des doublons, les échecs partiels, les renvois, les formules, les accusés de réception et le retour final. La validation locale actuelle comprend **77 tests JavaScript réussis, dont 27 pour le récepteur**, et les **24 tests Python** antérieurs, sans modification de l’analyse. Le nouveau test supplémentaire vérifie le rendu réel dans les trois langues. L’intégration vérifie `SAVED`, puis la requête distincte `FEEDBACK`, les deux pourcentages et l’absence de modification des cellules brutes. Les tests locaux n'accèdent à aucun compte Google ; les vérifications HTTP réelles du récepteur mis à jour ont été effectuées séparément sur le pilote fictif existant. Aucun pilote n'est compté comme observation de la collecte principale. La nouvelle interface Pages et sa validation sur smartphone réel restent à vérifier.

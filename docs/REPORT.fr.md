@@ -4,7 +4,7 @@
 Responsable : Henrique Galizzi Faé  
 Version du rapport : 6 décembre 2026
 
-**État : protocole principal `flanker-touch-1.0` gelé le 6 décembre 2026 et collecte principale ouverte après un pilote humain positif sur smartphone. Zéro participation réelle principale reçue ; résultats principaux en attente.** Le responsable a confirmé le fonctionnement sans demander d'ajustement, et les 108 essais de sa session tactile ont été vérifiés dans Google avec les statuts `pilot`, `completed` et `committed`. Les pilotes restent exclus de l'analyse principale. Le [protocole final](PROTOCOL-1.0.fr.md) conserve les paramètres et l'analyse déjà approuvés. `collectionOpen` et `protocolFinalized` sont `true` ; le mode pilote séparé conserve `flanker-touch-0.2-pilot`.
+**État : protocole principal `flanker-touch-1.0` gelé le 6 décembre 2026 et collecte principale en cours après un pilote humain positif sur smartphone. Le responsable signale que des données ont déjà été recueillies ; l’effectif et les résultats scientifiques restent à consolider dans l’environnement privé.** Le responsable a confirmé le fonctionnement sans demander d'ajustement, et les 108 essais de sa session tactile ont été vérifiés dans Google avec les statuts `pilot`, `completed` et `committed`. Les pilotes restent exclus de l'analyse principale. Le [protocole final](PROTOCOL-1.0.fr.md) conserve les paramètres et l'analyse déjà approuvés. `collectionOpen` et `protocolFinalized` sont `true` ; le mode pilote séparé conserve `flanker-touch-0.2-pilot`. Le retour final `feedback-1.1`, demandé après le début de la collecte, est documenté séparément ci-dessous.
 
 ## Objectif et fondement scientifique
 
@@ -16,7 +16,7 @@ L'hypothèse est une différence moyenne positive de temps de réaction, incongr
 
 ## Participants et recrutement
 
-L'objectif est de recueillir **au moins dix participations réelles exploitables** pour étudier l'effet de congruence dans un échantillon de convenance, avec un intérêt pour la population étudiante. Le lien sera partagé à des amis du responsable. La composition effective de l'échantillon sera décrite après la collecte ; aucun recrutement réalisé ni profil démographique ne sont présumés ici.
+L'objectif est de recueillir **au moins dix participations réelles exploitables** pour étudier l'effet de congruence dans un échantillon de convenance, avec un intérêt pour la population étudiante. Le lien est partagé à des amis du responsable. La collecte a commencé selon son signalement. L’effectif et la composition de l’échantillon seront décrits après contrôle privé des données ; aucun profil démographique n’est présumé ici.
 
 La participation est volontaire, après information et accord explicite. Le formulaire demande le nom complet et l'âge en années ; la situation professionnelle est facultative, avec des catégories larges et une possibilité de ne pas répondre. Aucune date de naissance n'est demandée. Ces informations sont conservées dans un fichier privé séparé des essais. Un identifiant aléatoire relie les deux ensembles dans l'environnement privé du responsable.
 
@@ -24,7 +24,7 @@ La démographie servira à décrire l'échantillon. Une dizaine de personnes ne 
 
 | Élément à compléter après la collecte | État actuel |
 | --- | --- |
-| Nombre de participations principales reçues et vérifiées | 0 à cette date ; les pilotes ne sont pas inclus |
+| Nombre de participations principales reçues et vérifiées | Collecte en cours ; à consolider dans l’environnement privé, hors pilotes |
 | Nombre de sessions complètes | En attente |
 | Nombre de participants éligibles à l'analyse principale | En attente |
 | Exclusions et motifs, selon les règles définies ci-dessous | En attente |
@@ -68,6 +68,16 @@ Le pilote humain ultérieur du responsable a également été vérifié : 108 es
 
 Selon les choix consignés dans [le registre des décisions](../DECISIONS.md), le responsable supprimera les noms après vérification de la collecte, puis les données individuelles après l'évaluation du cours, y compris les copies privées exportées. Cette suppression nécessite son intervention ; elle n'est pas automatisée par le récepteur. Seuls des résultats agrégés seront publiés. Les CSV, fichiers d'identité, identifiants participants et figures individuelles ne doivent entrer ni dans Git ni dans GitHub Pages.
 
+## Retour individuel ajouté après le début de la collecte
+
+Le responsable a demandé un retour final `feedback-1.1` alors que des données avaient déjà été recueillies. Cette version est distincte du protocole expérimental gelé : elle ne change ni les stimuli, ni les durées, ni les réponses, ni les 21 champs bruts, ni le plan d’analyse principal. Le récepteur Google a été mis à jour en version 2 le 6 décembre 2026 à 19 h 15, heure de Paris, sur le même déploiement et la même URL. L’interface `feedback-1.1` a été publiée sur Pages et vérifiée dans un navigateur d’ordinateur avec une session pilote fictive complète. Voir [la spécification complète](FEEDBACK-1.1.fr.md).
+
+La note, la moyenne descriptive et les deux classements portent **exclusivement sur les 96 essais expérimentaux**, jamais sur les 12 essais d’entraînement. La note est le nombre de bonnes réponses valides divisé par 96. Tout délai dépassé sans réponse est incorrect dans cette note, même en cas d’interruption ultérieure ; le total affiché des réponses incorrectes comprend donc les omissions, indiquées comme sous-ensemble. Les anticipations et interruptions sont présentées à part ; une omission peut aussi être une interruption, et les cartes ne constituent pas une partition exclusive. Le temps moyen utilise uniquement les bonnes réponses sans interruption, entre 200 et 1 500 ms ; aucune omission ne reçoit un TR de remplacement.
+
+La comparaison d’exactitude exige une session sans anticipation ni interruption. La comparaison de rapidité exige au moins 12 bonnes réponses valides par condition et compare les moyennes arrondies à la milliseconde. Les références sont d’autres sessions principales 1.0 tactiles, complètes, équilibrées et confirmées. Chaque comparaison devient disponible dès qu’une autre référence éligible existe. Les proportions strictement meilleures et les égalités sont annoncées séparément ; les effectifs de référence ne sont pas affichés. Ces comparaisons volontaires et provisoires ne constituent ni des normes de population ni des évaluations cognitives.
+
+Le premier instantané est conservé sans noms dans la nouvelle feuille privée `Feedback`, avec ses effectifs privés. Ce retour descriptif ne remplace ni l’effet de congruence intra-individuel ni son analyse inférentielle. En particulier, le compteur final d’incorrectes incluant les omissions ne redéfinit pas le taux d’erreur scientifique ci-dessous, qui conserve les seuls essais avec réponse admissible dans son dénominateur. La validation locale actuelle comprend 77 tests JavaScript réussis, dont 27 pour le récepteur et un nouveau test du rendu réel dans les trois langues, ainsi que les 24 tests Python antérieurs, sans changement de l’analyse. Deux requêtes HTTP anonymes sur le pilote technique fictif déjà existant ont également reçu `FEEDBACK` et le même instantané. Aucun nouveau participant n’a été créé. La lecture ultérieure a confirmé que toutes les anciennes cellules de `Identity`, `Trials` et `Sessions` étaient identiques à leur copie en mémoire antérieure. Ces contrôles ne constituent pas une nouvelle validation de l’interface sur smartphone réel.
+
 ## Plan d'analyse défini avant la collecte
 
 Les règles ont été approuvées le 6 décembre 2026, conservées sans changement après le pilote positif et figées dans [le protocole final 1.0](PROTOCOL-1.0.fr.md). Elles sont enregistrées dans [la configuration de l'analyse](../analysis/config.json). Aucun filtre ou test ne sera choisi pour obtenir une valeur p favorable.
@@ -103,7 +113,7 @@ Les figures privées prévues montrent les moyennes congruente et incongruente r
 
 ## Résultats réels
 
-**Collecte ouverte, résultats principaux en attente : aucune estimation d'effet principal n'est disponible.** L'effectif réel principal est nul à cette date. Les données synthétiques et les deux pilotes servent aux vérifications ; ils ne remplissent aucune case d'estimation de ce tableau.
+**Collecte en cours, résultats principaux en attente : aucune estimation de l’effet principal n’est présentée ici.** Le responsable indique que des données ont déjà été recueillies ; elles restent à consolider et à analyser selon les règles figées. Aucun effectif ni résultat individuel n’est publié dans cet état du rapport. Les données synthétiques et les deux pilotes servent aux vérifications ; ils ne remplissent aucune case d’estimation de ce tableau.
 
 | Résultat de la collecte principale | Valeur |
 | --- | --- |
@@ -128,7 +138,7 @@ La collecte distante ne contrôle pas complètement le bruit, les notifications,
 
 Les horodatages du navigateur et `requestAnimationFrame` renseignent l'exécution logicielle. Ils ne mesurent pas directement l'apparition physique des pixels ni le délai matériel entre le contact du doigt et l'événement reçu. `fixation_actual_ms` sert à décrire l'intervalle observé par le logiciel, sans constituer une mesure photométrique de l'affichage. Aucune précision physique en millisecondes n'est revendiquée.
 
-Le matériel à flèches, les réponses tactiles et l'environnement distant diffèrent de l'étude originale. Les trois langues utilisent un protocole identique, mais leur compréhension doit être vérifiée. Ces limites ne justifient pas de modifier les filtres après examen des résultats.
+Le matériel à flèches, les réponses tactiles et l'environnement distant diffèrent de l'étude originale. Les trois langues utilisent un protocole identique, mais leur compréhension doit être vérifiée. L’ajout d’un retour comparatif après le début de la collecte est une évolution de l’expérience de participation : même affiché après la dernière réponse, il peut être évoqué entre volontaires et modifier les attentes de personnes recrutées ultérieurement. Cette évolution doit rester documentée sans modifier les filtres ni ajouter de tests après examen des résultats.
 
 ## Reproduction et état de validation
 
@@ -139,7 +149,7 @@ python -m pip install -r requirements.txt
 python -m http.server 8001 --bind 127.0.0.1 --directory site
 ```
 
-La prévisualisation locale sur ordinateur est accessible à `http://127.0.0.1:8001/?pilot`. Le site publié, la réception Google et le pilote humain sur smartphone ont été vérifiés. La collecte principale 1.0 utilise l'URL de base sans `?pilot`. Le déploiement publie uniquement `site/` ; les autres dossiers, les données privées et les sorties individuelles ne doivent pas être copiés sur GitHub Pages.
+La prévisualisation locale sur ordinateur est accessible à `http://127.0.0.1:8001/?pilot`. Le site initial 1.0, la réception Google et le pilote humain antérieur sur smartphone ont été vérifiés. La nouvelle interface de retour n’a pas encore cette validation sur smartphone réel. La collecte principale 1.0 utilise l'URL de base sans `?pilot`. Le déploiement publie uniquement `site/` ; les autres dossiers, les données privées et les sorties individuelles ne doivent pas être copiés sur GitHub Pages.
 
 Pour analyser des exports réels, préparer hors du dépôt une copie des 21 colonnes de la feuille d'essais, contenant uniquement la collecte principale validée dans le registre serveur. Ne pas modifier l'ordre ou les lignes des feuilles de stockage en cours de collecte pour préparer l'analyse. Adapter les chemins privés suivants :
 
@@ -158,9 +168,9 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 node --test tests/*.test.cjs backend/receiver.test.cjs
 ```
 
-Les tests vérifient notamment l'équilibre, la correspondance cible/réponse, les traductions, les interruptions, les exportations, les calculs appariés et le récepteur simulé. Le projet compte 55 tests JavaScript et 24 tests Python approuvés. Le premier envoi technique vers Google a été refusé à cause d'une collision entre l'indice d'essai de jsPsych et l'indice planifié de la tâche ; la fonction de rappel restaure désormais ce dernier. Un test de régression utilise la fonction de rappel réelle de jsPsych. Aucune donnée de participant réel n'était concernée. L'envoi corrigé a été confirmé dans le navigateur et dans Google ; le renvoi HTTP anonyme a confirmé l'absence de doublon. Le pilote humain sur téléphone a ensuite été terminé, reçu et confirmé positivement par le responsable.
+Les tests vérifient notamment l'équilibre, la correspondance cible/réponse, les traductions, les interruptions, les exportations, les calculs appariés et le récepteur simulé. La validation antérieure à `feedback-1.1` comptait 55 tests JavaScript et 24 tests Python approuvés ; elle ne suffit pas à valider le nouveau retour comparatif. Le premier envoi technique vers Google a été refusé à cause d'une collision entre l'indice d'essai de jsPsych et l'indice planifié de la tâche ; la fonction de rappel restaure désormais ce dernier. Un test de régression utilise la fonction de rappel réelle de jsPsych. Aucune donnée de participant réel n'était concernée. L'envoi corrigé a été confirmé dans le navigateur et dans Google ; le renvoi HTTP anonyme a confirmé l'absence de doublon. Le pilote humain sur téléphone a ensuite été terminé, reçu et confirmé positivement par le responsable.
 
-Restent à effectuer : recueillir au moins dix participations réelles principales exploitables, décrire l'échantillon et analyser les données selon le protocole figé. Le site et le récepteur sont publiés, le pilote humain est conclu, la version 1.0 est gelée et la collecte principale est ouverte. Aucun résultat principal n'est encore disponible.
+Restent à effectuer : consolider l’effectif réel, poursuivre la collecte vers l’objectif d’au moins dix participations exploitables, décrire l’échantillon et analyser les données selon le protocole figé. Le site et le récepteur sont publiés, le pilote humain est conclu et la collecte est en cours. Aucun résultat scientifique principal n’est présenté ici. Le récepteur mis à jour pour `feedback-1.1` a été contrôlé ; la nouvelle publication Pages a été vérifiée sur ordinateur ; une vérification complémentaire sur smartphone réel reste à effectuer.
 
 ## Références
 

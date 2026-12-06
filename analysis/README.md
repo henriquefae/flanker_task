@@ -1,6 +1,6 @@
 # Analyse reproductible — fichiers privés
 
-Les règles ont été approuvées avant la collecte : 12 essais d'entraînement, 96 essais expérimentaux en quatre blocs de 24 (six présentations de chacun des quatre motifs par bloc). La collecte principale se fait au toucher sur téléphone. Aucun résultat réel n'est disponible à ce stade.
+Les règles ont été approuvées avant la collecte : 12 essais d'entraînement, 96 essais expérimentaux en quatre blocs de 24 (six présentations de chacun des quatre motifs par bloc). La collecte principale se fait au toucher sur téléphone et est en cours. Les résultats scientifiques restent à établir à partir des exports privés ; aucun effectif ni résultat individuel n’est publié ici.
 
 Python 3.13 a été utilisé pour la vérification. Depuis la racine du projet :
 
@@ -35,6 +35,12 @@ Pour chaque participant, on soustrait la moyenne congruente de la moyenne incong
 Le taux d'erreur utilise comme dénominateur les réponses présentées sans interruption et dans les bornes de TR. Le taux d'omission utilise tous les essais présentés sans interruption. Les résumés secondaires de groupe concernent le même ensemble de participants éligibles que le TR principal ; le tableau individuel conserve aussi les cas exclus. Ces taux sont descriptifs et ne donnent pas lieu à des tests supplémentaires. Les tailles de groupe et les dénominateurs sont toujours exportés.
 
 Les critères sont enregistrés dans `config.json` et copiés intégralement dans chaque sortie JSON. Après le début de la collecte principale, toute modification exige une justification explicite et une nouvelle version ; ne pas ajuster les seuils pour obtenir un résultat significatif. Dix participants ne garantissent pas la détection d'un effet.
+
+## Distinction avec le retour final feedback-1.1
+
+Le retour individuel demandé après le début de la collecte est documenté [séparément](../docs/FEEDBACK-1.1.fr.md). Sa note et ses deux classements utilisent seulement les 96 essais expérimentaux, jamais l’entraînement. Son compteur d’incorrectes inclut tous les délais dépassés, avec une superposition possible avec une interruption ultérieure. Cela ne modifie pas les règles scientifiques : le taux d’erreur reste fondé sur les réponses admissibles, les omissions gardent leur propre dénominateur, les essais interrompus sont exclus et aucune omission ne reçoit un TR de remplacement.
+
+L’arrondi à la milliseconde concerne uniquement l’affichage et la comparaison de rapidité de cette nouvelle interface ; il ne s’applique ni aux TR bruts ni à cette analyse. La feuille privée `Feedback` et ses instantanés ne sont pas des entrées du script. Continuer à exporter exclusivement les 21 colonnes de `Trials`, avec les mêmes versions, filtres et tests. La comparaison provisoire avec d’autres sessions n’est ni l’effet de congruence ni une norme cognitive.
 
 ## Vérification synthétique
 

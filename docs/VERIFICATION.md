@@ -40,3 +40,17 @@ Vérification structurelle par `tools/verify_public.py` : 14 fichiers, 141 contr
 - Collecte d’au moins dix participants réels pour la phase principale et analyse des résultats. Aucune session principale n’avait été reçue au moment de l’ouverture.
 
 `site/config.js` identifie la collecte principale par `main` / `flanker-touch-1.0` ; l’URL avec `?pilot` conserve des sessions de test séparées. Aucun résultat synthétique ou de pilote n’a été présenté comme résultat principal dans le rapport scientifique ou la présentation publique.
+
+## Mise à jour postérieure au début de la collecte — feedback-1.1
+
+Le constat `n_main = 0` en tête de ce document est **historique, au moment du gel et de l’ouverture du 6 décembre 2026**. Il ne décrit pas l’effectif actuel : le responsable a ensuite signalé que des données principales avaient été recueillies. Aucun effectif, identifiant ni résultat individuel nouveau n’est reproduit ici.
+
+Le retour final `feedback-1.1` a été demandé après ce début de collecte. La note, le temps moyen et les deux classements portent seulement sur les 96 essais expérimentaux ; les 12 essais d’entraînement sont exclus. Tout délai dépassé compte comme incorrect, y compris en cas d’interruption ultérieure. Les omissions sont incluses dans les incorrectes et peuvent recouper les interruptions. La nouvelle feuille privée `Feedback` conserve un instantané sans noms ; les données existantes ne sont pas réécrites. Le protocole expérimental, les 21 champs bruts et l’analyse scientifique restent inchangés. Voir [la spécification](FEEDBACK-1.1.fr.md).
+
+La validation locale actuelle a réussi **77 tests JavaScript, dont 27 pour le récepteur**, avec un nouveau test du rendu réel dans les trois langues, ainsi que les **24 tests Python** antérieurs dont l’analyse n’a pas changé. L’intégration vérifie `SAVED`, puis une requête distincte `FEEDBACK`, les deux pourcentages et l’identité des cellules brutes avant et après. La frontière publique conserve 14 fichiers, 141 contrôles réussis et aucun échec. Les 55 tests JavaScript mentionnés plus haut sont le relevé historique antérieur à cette évolution.
+
+Le **6 décembre 2026 à 19 h 15, heure de Paris**, le récepteur Google a été mis à jour en **version 2 sur le même déploiement et la même URL**. Les 657 lignes de code ont été contrôlées dans l’éditeur ; leur empreinte SHA-256 est `cc68502d03b83bf86f3129ffffea620bd8d6fd78dee19528866d9a95b6171e93`.
+
+Deux requêtes HTTP anonymes `action: 'feedback'`, visant uniquement le **pilote technique fictif déjà existant**, ont retourné `FEEDBACK` avec un instantané identique. Aucun nouveau participant n’a été créé. La lecture ultérieure a comparé **toutes les anciennes cellules de `Identity`, `Trials` et `Sessions`** à la copie en mémoire antérieure : elles sont identiques. La nouvelle feuille privée `Feedback` existe. Aucun effectif de collecte ou de référence, identifiant ni résultat individuel n’est reproduit dans ce document.
+
+La publication Pages a abouti après la réexécution d’un échec de déploiement. Une nouvelle session pilote technique fictive complète sur le site publié a vérifié la note sur 96 essais, un délai dépassé compté dans les incorrectes, le temps moyen et les deux encadrés de classement. Le serveur a confirmé `SAVED` après un renvoi dans le navigateur. Les pilotes restent exclus des références des classements. Ce contrôle sur ordinateur ne constitue pas un nouveau pilote humain sur smartphone réel.
