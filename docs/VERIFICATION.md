@@ -17,10 +17,12 @@ Data: 6 de dezembro de 2026. Nenhuma participação real foi usada nesta verific
 - Código enviado a `henriquefae/flanker_task`; GitHub Pages ativado por Actions. A publicação terminou com sucesso e a página foi aberta e conferida em `https://henriquefae.github.io/flanker_task/`. A falha inicial por Pages desativado foi resolvida ao habilitá-lo e reexecutar o workflow.
 - Projeto do receptor criado no Apps Script do responsável. Código inserido e conferido por SHA-256 contra o arquivo do repositório, manifesto V8 com escopos explícitos e origem `https://henriquefae.github.io` configurados. A função `setupStudy` terminou com sucesso.
 - Duas planilhas Google nativas distintas verificadas: somente permissão de proprietário, `shared: false`; abas `Identity`, `Trials` e `Sessions` com cabeçalhos corretos e ainda sem registros. IDs privados não foram gravados no repositório.
+- Receptor publicado após autorização explícita para acesso « Qualquer pessoa ». A checagem `READY` foi recebida no site publicado.
+- O primeiro envio completo real de teste foi recusado antes de gravar: o jsPsych substituía `trial_index` pelo índice global da timeline. A exportação agora restaura o índice planejado da fase. A regressão executa os callbacks reais do aplicativo e o processamento real do jsPsych 8.3.0, incluindo as telas entre blocos. Nenhum dado real foi perdido ou corrigido silenciosamente.
 
 ## Resultados dos comandos
 
-`node --test tests/*.test.cjs backend/receiver.test.cjs`: 53 testes aprovados.
+`node --test tests/*.test.cjs backend/receiver.test.cjs`: 55 testes aprovados.
 
 Análise Python: 15 testes aprovados. Fronteira pública: nove testes aprovados. O ramo de rejeição de link simbólico foi verificado com simulação de tipo, pois a criação de symlinks não estava disponível ao processo no Windows.
 

@@ -148,7 +148,7 @@
   }
   class ScreenStep {
     constructor(jsPsych){this.jsPsych=jsPsych;}
-    static info={name:'flanker-screen',version:'1.0.0',parameters:{show:{type:jsPsychModule.ParameterType.FUNCTION}}};
+    static info={name:'flanker-screen',version:'1.0.0',parameters:{show:{type:jsPsychModule.ParameterType.FUNCTION}},data:{}};
     trial(display,trial){trial.show(()=>this.jsPsych.finishTrial({}));}
   }
   function startTimeline(){
@@ -173,6 +173,9 @@
           document.body.append(h);
         },
         on_finish:(data)=>{
+          // jsPsych reserves trial_index for its global timeline position, which
+          // also counts instruction/pause screens. Export the planned phase index.
+          data.trial_index=definition.trial_index;
           state.rows.push(Object.fromEntries(Core.CSV_COLUMNS.map(k=>[k,data[k]??null])));
           if(data.interrupted){instance.pauseExperiment();pauseOverlay();}
         }};
