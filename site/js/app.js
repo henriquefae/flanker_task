@@ -9,7 +9,8 @@
   const state = {
     locale: config.defaultLanguage, screen: 'welcome', kind: 'pilot', id: null,
     submissionId: null, identity: {}, rows: [], started: false, experimentalStarted: false,
-    complete: false, sending: false, sendFailed: false, sent: false, instance: null, paused: false, screenDone: null
+    complete: false, sending: false, sendFailed: false, sent: false, instance: null, paused: false, screenDone: null,
+    feedback: null, feedbackLoading: false, feedbackFailed: false
   };
   const mainAvailable = config.collectionOpen && config.protocolFinalized && T.validEndpoint(config.endpoint);
   if (mainAvailable && !new URLSearchParams(location.search).has('pilot')) state.kind = 'main';
@@ -218,6 +219,7 @@
   }
   function finish(){
     const c=card(state.complete?'completionTitle':'partialTitle',state.complete?'completionBody':'partialBody');
+    if(state.complete)performanceResults(c);
     c.append(el('h2',t('debriefTitle')));para(c,'debriefBody');para(c,'debriefNoClinical');
     para(c,'participantCode',{id:state.id||''},'code');para(c,'saveIDNote');
     if(state.kind==='pilot')para(c,'pilotDataNotice',undefined,'notice');
@@ -231,22 +233,70 @@
     button(actions(c),'newSession',()=>{state.identity={};state.rows=[];location.reload();},'quiet');
     updateSaveStatus();
   }
+  function number(value, digits=1){return new Intl.NumberFormat(state.locale,{maximumFractionDigits:digits}).format(value);}
+  function performanceResults(parent){
+    let score;
+    try{score=Core.summarizePerformance(state.rows);}catch{return;}
+    if(score.total!==96)return;
+    const section=el('section',undefined,'performance-results');
+    section.append(el('h2',t('resultTitle')));
+    para(section,'resultScore',{correct:score.correct,total:score.total,percent:number(score.accuracy_pct)},'result-score');
+    const counts=el('dl',undefined,'result-counts');
+    [['correct','resultCorrect'],['errors','resultErrors'],['omissions','resultOmissions'],
+      ['anticipations','resultAnticipations'],['interruptions','resultInterruptions']].forEach(([key,label])=>{
+      const item=el('div');item.append(el('dt',t(label)),el('dd',number(score[key],0)));counts.append(item);
+    });
+    section.append(counts);
+    para(section,score.mean_rt_ms===null?'resultNoMeanRT':'resultMeanRT',{ms:number(score.mean_rt_ms,0)});
+    para(section,'resultCountsNote',undefined,'note');
+    const rankings=el('div',undefined,'ranking-grid');rankings.id='performance-rankings';section.append(rankings);
+    para(section,'rankingProvisional',undefined,'note');parent.append(section);updateFeedbackStatus();
+  }
+  function updateFeedbackStatus(){
+    const box=document.getElementById('performance-rankings');if(!box)return;
+    box.replaceChildren();
+    for(const [metric,title,ready] of [['accuracy','accuracyRankingTitle','accuracyRankingReady'],['speed','speedRankingTitle','speedRankingReady']]){
+      const item=el('section',undefined,'ranking-result');item.append(el('h3',t(title)));
+      const rank=state.feedback?.[metric];
+      if(state.kind==='pilot')para(item,'rankingPilot');
+      else if(state.feedbackFailed||state.sendFailed)para(item,'rankingUnavailable');
+      else if(!state.sent||state.feedbackLoading||!rank)para(item,'rankingLoading');
+      else if(rank.status==='ready'){
+        para(item,ready,{percent:number(rank.percentile)});
+        if(rank.tie_pct>0)para(item,'rankingTies',{percent:number(rank.tie_pct)},'ranking-ties');
+      }else para(item,{pilot:'rankingPilot',no_reference:'rankingNoReference',ineligible:'rankingIneligible'}[rank.status]||'rankingUnavailable');
+      box.append(item);
+    }
+    if(state.sent&&state.feedbackFailed&&!state.feedbackLoading)button(box,'retryRanking',()=>loadFeedback(),'secondary');
+  }
   function updateSaveStatus(){
     const box=document.getElementById('save-status');if(!box)return;
     box.textContent=t(state.sent?'saveConfirmed':state.sending?'sending':state.sendFailed?'saveFailed':T.validEndpoint(config.endpoint)?'notSent':'connectionNotConfigured');
     box.className=`status${state.sent?' success':!state.sending?' failure':''}`;
     if(state.sendButton){state.sendButton.textContent=t(state.sendFailed?'retrySend':'sendData');state.sendButton.hidden=state.sent||!T.validEndpoint(config.endpoint)||!state.rows.length;state.sendButton.disabled=state.sending;}
+    updateFeedbackStatus();
+  }
+  function submissionPayload(action='submit'){
+    return {action,submission_id:state.submissionId,session_status:state.complete?'completed':'partial',
+      participant_id:state.id,protocol_version:state.rows[0].protocol_version,language:state.rows.at(-1).language,
+      session_kind:state.kind,input_method:state.rows[0].input_method,identity:{...state.identity},trials:state.rows};
   }
   async function send(){
     if(state.sending||state.sent||!state.rows.length)return;
     state.sending=true;state.sendFailed=false;updateSaveStatus();
     try{
-      await T.post(config.endpoint,{action:'submit',submission_id:state.submissionId,session_status:state.complete?'completed':'partial',
-        participant_id:state.id,protocol_version:state.rows[0].protocol_version,language:state.rows.at(-1).language,
-        session_kind:state.kind,input_method:state.rows[0].input_method,identity:{...state.identity},trials:state.rows});
+      await T.post(config.endpoint,submissionPayload());
       state.sent=true;
     }catch{state.sent=false;state.sendFailed=true;}
     state.sending=false;updateSaveStatus();
+    if(state.sent&&state.complete)loadFeedback();
+  }
+  async function loadFeedback(){
+    if(!state.sent||!state.complete||state.kind==='pilot'||state.feedbackLoading||state.feedback)return;
+    state.feedbackLoading=true;state.feedbackFailed=false;updateFeedbackStatus();
+    try{const response=await T.post(config.endpoint,submissionPayload('feedback'));state.feedback=response.feedback;}
+    catch{state.feedback=null;state.feedbackFailed=true;}
+    state.feedbackLoading=false;updateFeedbackStatus();
   }
   function download(text,filename,mime){
     try{const url=URL.createObjectURL(new Blob([text],{type:mime}));const a=el('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);para(state.card,'downloadStarted',undefined,'note');}

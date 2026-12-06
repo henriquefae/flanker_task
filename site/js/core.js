@@ -137,6 +137,35 @@
     return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   }
 
+  /** Descriptive post-task feedback only; never changes the recorded trials. */
+  function summarizePerformance(rows) {
+    if (!Array.isArray(rows)) throw new TypeError('Feedback requires trial records.');
+    const trials = rows.filter(row => row.phase === 'experiment');
+    const score = { total: trials.length, correct: 0, errors: 0, omissions: 0,
+      anticipations: 0, interruptions: 0, interrupted_omissions: 0,
+      accuracy_pct: null, mean_rt_ms: null, valid_rt_count: 0 };
+    let rtSum = 0;
+    trials.forEach(row => {
+      if (row.omission) {
+        score.omissions += 1; score.errors += 1;
+        if (row.interrupted) { score.interruptions += 1; score.interrupted_omissions += 1; }
+        return;
+      }
+      if (row.interrupted) { score.interruptions += 1; return; }
+      if (row.response !== null && Number.isFinite(row.rt_ms) && row.rt_ms < 200) {
+        score.anticipations += 1; return;
+      }
+      if (!row.stimulus_presented || !['f', 'j'].includes(row.response) ||
+          !Number.isFinite(row.rt_ms) || row.rt_ms < 200 || row.rt_ms > 1500 ||
+          typeof row.correct !== 'boolean') throw new TypeError('Invalid experimental feedback record.');
+      if (row.correct) { score.correct += 1; score.valid_rt_count += 1; rtSum += row.rt_ms; }
+      else score.errors += 1;
+    });
+    if (score.total) score.accuracy_pct = 100 * score.correct / score.total;
+    if (score.valid_rt_count) score.mean_rt_ms = Math.round(rtSum / score.valid_rt_count);
+    return score;
+  }
+
   /** Explicit allowlist prevents identity or form fields from entering trial CSVs. */
   function toCSV(rows) {
     if (!Array.isArray(rows)) throw new TypeError('CSV export requires an array of trials.');
@@ -152,6 +181,6 @@
 
   return Object.freeze({
     PROTOCOL, PATTERNS, CSV_COLUMNS, shuffle, seededRng, buildSchedule,
-    classifyResponse, createParticipantId, toCSV
+    classifyResponse, createParticipantId, toCSV, summarizePerformance
   });
 });

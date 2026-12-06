@@ -24,6 +24,30 @@
     return isReceiptOrigin(event.origin) && data && data.source === 'flanker-receipt' &&
       data.nonce === nonce && data.id === id && typeof data.ok === 'boolean';
   }
+  function sanitizeFeedback(value) {
+    if (!value || value.version !== 'feedback-1.1' || typeof value.prepared_at !== 'string' ||
+        value.prepared_at.length > 64 || !Number.isFinite(Date.parse(value.prepared_at))) throw new Error('feedback_unavailable');
+    const raw = value.score;
+    const countKeys = ['total', 'correct', 'errors', 'omissions', 'anticipations', 'interruptions', 'interrupted_omissions', 'valid_rt_count'];
+    if (!raw || countKeys.some(key => !Number.isInteger(raw[key]) || raw[key] < 0 || raw[key] > 96) ||
+        raw.total !== 96 || raw.correct + raw.errors + raw.anticipations + raw.interruptions - raw.interrupted_omissions !== 96 ||
+        raw.omissions > raw.errors || raw.interrupted_omissions > Math.min(raw.omissions,raw.interruptions) ||
+        raw.valid_rt_count !== raw.correct || !Number.isFinite(raw.accuracy_pct) ||
+        Math.abs(raw.accuracy_pct - 100 * raw.correct / 96) > .011 ||
+        (raw.correct === 0 ? raw.mean_rt_ms !== null :
+          !Number.isInteger(raw.mean_rt_ms) || raw.mean_rt_ms < 200 || raw.mean_rt_ms > 1500)) throw new Error('feedback_unavailable');
+    const score = Object.fromEntries([...countKeys, 'accuracy_pct', 'mean_rt_ms'].map(key => [key, raw[key]]));
+    function ranking(rawRank) {
+      if (!rawRank || !['ready', 'no_reference', 'ineligible', 'pilot'].includes(rawRank.status)) throw new Error('feedback_unavailable');
+      if (rawRank.status === 'ready') {
+        if (![rawRank.percentile, rawRank.tie_pct].every(n => Number.isFinite(n) && n >= 0 && n <= 100) ||
+            rawRank.percentile + rawRank.tie_pct > 100.02) throw new Error('feedback_unavailable');
+      } else if (rawRank.percentile !== null || rawRank.tie_pct !== null) throw new Error('feedback_unavailable');
+      return { status: rawRank.status, percentile: rawRank.percentile, tie_pct: rawRank.tie_pct };
+    }
+    return { version: value.version, prepared_at: value.prepared_at, score,
+      accuracy: ranking(value.accuracy), speed: ranking(value.speed) };
+  }
   function post(endpoint, payload, environment = {}) {
     const win = environment.window || window;
     const doc = environment.document || document;
@@ -58,9 +82,13 @@
       function receive(event) {
         if (!acceptsReceipt(event, nonce, id)) return;
         cleanup();
-        const expectedCode = payload.action === 'health' ? 'READY' : 'SAVED';
-        if (event.data.ok && event.data.code === expectedCode) resolve({ ok: true, code: event.data.code });
-        else reject(new Error('server_rejected'));
+        const expectedCode = { health: 'READY', submit: 'SAVED', feedback: 'FEEDBACK' }[payload.action];
+        if (event.data.ok && event.data.code === expectedCode) {
+          try {
+            resolve(payload.action === 'feedback' ? { ok: true, code: event.data.code,
+              feedback: sanitizeFeedback(event.data.feedback) } : { ok: true, code: event.data.code });
+          } catch { reject(new Error('feedback_unavailable')); }
+        } else reject(new Error('server_rejected'));
       }
       win.addEventListener('message', receive);
       timeout = win.setTimeout(() => { cleanup(); reject(new Error('receipt_timeout')); }, environment.timeoutMs || 45000);
@@ -69,5 +97,5 @@
       try { form.submit(); } catch { cleanup(); reject(new Error('post_failed')); }
     });
   }
-  return Object.freeze({ post, validEndpoint, isReceiptOrigin, acceptsReceipt });
+  return Object.freeze({ post, validEndpoint, isReceiptOrigin, acceptsReceipt, sanitizeFeedback });
 });

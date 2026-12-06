@@ -179,3 +179,57 @@ test('server validation failure produces rejection and no success state or priva
   assert.equal(receiver.sheet('Identity').getLastRow(), 1);
   assert.equal(env.document.body.children.length, 0);
 });
+
+function comparableMain(errors,rt) {
+  const payload=runSession({kind:'main'});
+  payload.trials.forEach(row=>{
+    const wrong=row.phase==='experiment'&&row.trial_index<=errors;
+    Object.assign(row,Core.classifyResponse(row,wrong?(row.correct_response==='f'?'j':'f'):row.correct_response,rt),
+      {interruption_reason:'',interruption_stage:'',fixation_actual_ms:500});
+  });
+  return payload;
+}
+
+test('SAVED then a separate FEEDBACK request produces both strict percentages and preserves every legacy cell',async()=>{
+  const receiver=receiverHarness(),env=transportHarness(receiver);
+  for(const payload of [comparableMain(6,400),comparableMain(4,500)])await Transport.post(endpoint,payload,env);
+  const own=comparableMain(4,450);
+  own.trials.filter(r=>r.phase==='practice').forEach(r=>Object.assign(r,Core.classifyResponse(r,null,null)));
+  assert.equal((await Transport.post(endpoint,own,env)).code,'SAVED');
+  const legacy=JSON.stringify(['Identity','Trials','Sessions'].map(name=>receiver.sheet(name).cells));
+  const result=await Transport.post(endpoint,{...own,action:'feedback'},env);
+  assert.equal(result.code,'FEEDBACK');
+  assert.equal(result.feedback.score.correct,92);assert.equal(result.feedback.score.total,96);
+  assert.equal(result.feedback.score.mean_rt_ms,450);
+  assert.equal(result.feedback.accuracy.percentile,50);assert.equal(result.feedback.accuracy.tie_pct,50);
+  assert.equal(result.feedback.speed.percentile,50);assert.equal(result.feedback.speed.tie_pct,0);
+  assert.equal(JSON.stringify(result.feedback.score),JSON.stringify(Transport.sanitizeFeedback({
+    ...result.feedback,score:Core.summarizePerformance(own.trials)}).score));
+  assert.equal(JSON.stringify(['Identity','Trials','Sessions'].map(name=>receiver.sheet(name).cells)),legacy);
+  assert.equal(receiver.sheet('Feedback').getLastRow(),2);
+  assert.ok(!JSON.stringify(result.feedback).includes('SYNTHETIC'));
+  assert.ok(!Object.hasOwn(result.feedback.accuracy,'n'));
+  assert.equal(env.document.body.children.length,0);assert.equal(env.timers.size,0);
+});
+
+test('feedback for timeout/interrupted records agrees with local score without adding a fabricated RT',async()=>{
+  const receiver=receiverHarness(),env=transportHarness(receiver),own=runSession({kind:'main'});
+  await Transport.post(endpoint,own,env);
+  const result=await Transport.post(endpoint,{...own,action:'feedback'},env);
+  const local=Core.summarizePerformance(own.trials),remote=result.feedback.score;
+  for(const key of Object.keys(local))assert.equal(remote[key],local[key],key);
+  assert.ok(remote.omissions>0);assert.ok(remote.interrupted_omissions>0);
+  assert.equal(result.feedback.accuracy.status,'ineligible');
+  assert.equal(result.feedback.speed.status,'no_reference');
+});
+
+test('an optional feedback failure cannot damage an already saved main session',async()=>{
+  const receiver=receiverHarness(),env=transportHarness(receiver),own=comparableMain(4,450);
+  assert.equal((await Transport.post(endpoint,own,env)).code,'SAVED');
+  const legacy=JSON.stringify(['Identity','Trials','Sessions'].map(name=>receiver.sheet(name).cells));
+  receiver.state.failure={sheet:'Feedback',when:'before'};
+  await assert.rejects(Transport.post(endpoint,{...own,action:'feedback'},env),/server_rejected/);
+  assert.equal(JSON.stringify(['Identity','Trials','Sessions'].map(name=>receiver.sheet(name).cells)),legacy);
+  assert.equal((await Transport.post(endpoint,own,env)).code,'SAVED');
+  assert.equal(receiver.sheet('Identity').getLastRow(),2);assert.equal(receiver.sheet('Trials').getLastRow(),109);
+});

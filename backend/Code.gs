@@ -18,12 +18,21 @@ const SESSION_COLUMNS = Object.freeze([
   'submission_id', 'participant_id', 'status', 'payload_hash', 'identity_row',
   'trials_start_row', 'trials_count', 'session_status', 'received_at'
 ]);
+const FEEDBACK_VERSION = 'feedback-1.1';
+const FEEDBACK_COLUMNS = Object.freeze([
+  'submission_id', 'participant_id', 'payload_hash', 'feedback_version', 'prepared_at',
+  'accuracy_reference_n', 'accuracy_lower', 'accuracy_ties',
+  'speed_reference_n', 'speed_slower', 'speed_ties', 'feedback_json'
+]);
+const FEEDBACK_MAX_SESSIONS = 200;
+const FEEDBACK_MAX_TRIALS = 21600;
+const FEEDBACK_BUDGET_MS = 20000;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const NONCE_RE = /^[A-Za-z0-9_-]{16,128}$/;
 const SAFE_ERROR_CODES = Object.freeze([
   'NOT_CONFIGURED', 'ORIGIN_NOT_ALLOWED', 'INVALID_REQUEST', 'INVALID_IDENTITY',
   'INVALID_TRIALS', 'PROTOCOL_MISMATCH', 'INCOMPLETE_SESSION', 'ID_CONFLICT',
-  'BUSY', 'STORAGE_CONFLICT', 'STORAGE_UNAVAILABLE'
+  'BUSY', 'STORAGE_CONFLICT', 'STORAGE_UNAVAILABLE', 'FEEDBACK_UNAVAILABLE'
 ]);
 
 /** Run once, manually, while signed in as the data custodian. Re-running is safe. */
@@ -75,6 +84,7 @@ function doPost(event) {
   let origin = '';
   let nonce = '';
   let id = '';
+  let feedbackRequest = false;
   try {
     const config = configuration_();
     origin = config.origin;
@@ -91,15 +101,21 @@ function doPost(event) {
       openStorage_(config); // No rows or spreadsheet identifiers are returned.
       return receipt_(origin, nonce, '', true, 'READY');
     }
-    if (payload.action !== 'submit') fail_('INVALID_REQUEST');
+    if (payload.action !== 'submit' && payload.action !== 'feedback') fail_('INVALID_REQUEST');
+    feedbackRequest = payload.action === 'feedback';
     // Keep an otherwise valid receipt ID even if validation later rejects rows.
     if (typeof payload.submission_id === 'string' && UUID_RE.test(payload.submission_id)) id = payload.submission_id;
     const submission = validateSubmission_(payload);
     id = submission.submission_id;
+    if (feedbackRequest) {
+      const feedback = prepareFeedback_(config, submission);
+      return receipt_(origin, nonce, id, true, 'FEEDBACK', feedback);
+    }
     storeSubmission_(config, submission);
     return receipt_(origin, nonce, id, true, 'SAVED');
   } catch (error) {
-    const code = error && SAFE_ERROR_CODES.indexOf(error.safeCode) !== -1 ? error.safeCode : 'STORAGE_UNAVAILABLE';
+    const code = error && SAFE_ERROR_CODES.indexOf(error.safeCode) !== -1 ? error.safeCode :
+      (feedbackRequest ? 'FEEDBACK_UNAVAILABLE' : 'STORAGE_UNAVAILABLE');
     return receipt_(origin, nonce, id, false, code);
   }
 }
@@ -386,8 +402,252 @@ function verifyReserved_(sheet, startRow, expected) {
   }
 }
 
-function receipt_(origin, nonce, id, ok, code) {
+function feedbackBudget_(started) {
+  if (Date.now() - started > FEEDBACK_BUDGET_MS) fail_('FEEDBACK_UNAVAILABLE');
+}
+
+/** Experimental trials only; practice never contributes to either measure. */
+function feedbackMetrics_(submission) {
+  const score = { total: 96, correct: 0, errors: 0, omissions: 0, anticipations: 0,
+    interruptions: 0, interrupted_omissions: 0, accuracy_pct: 0, mean_rt_ms: null, valid_rt_count: 0 };
+  let rtSum = 0;
+  const byCondition = { congruent: 0, incongruent: 0 };
+  submission.trials.filter(function (trial) { return trial.phase === 'experiment'; }).forEach(function (trial) {
+    // Every timeout is incorrect, including a deadline followed by an interruption.
+    if (trial.omission) {
+      score.omissions += 1;
+      score.errors += 1;
+      if (trial.interrupted) { score.interruptions += 1; score.interrupted_omissions += 1; }
+    }
+    else if (trial.interrupted) score.interruptions += 1;
+    else if (trial.response !== null && trial.rt_ms < 200) score.anticipations += 1;
+    else if (trial.correct) {
+      score.correct += 1;
+      score.valid_rt_count += 1;
+      rtSum += trial.rt_ms;
+      byCondition[trial.congruency] += 1;
+    } else score.errors += 1;
+  });
+  score.accuracy_pct = 100 * score.correct / score.total;
+  if (score.valid_rt_count) score.mean_rt_ms = Math.round(rtSum / score.valid_rt_count);
+  const main = submission.session_kind === 'main' && submission.protocol_version === STUDY_PROTOCOLS.main &&
+    submission.input_method === 'touch' && submission.session_status === 'completed';
+  return { score: score, accuracyEligible: main && score.interruptions === 0 && score.anticipations === 0,
+    speedEligible: main && byCondition.congruent >= 12 && byCondition.incongruent >= 12 };
+}
+
+function feedbackLedgerValid_(row) {
+  return UUID_RE.test(row[0]) && UUID_RE.test(row[1]) && row[2] === 'committed' &&
+    typeof row[3] === 'string' && /^[0-9a-f]{64}$/.test(row[3]) &&
+    Number.isInteger(row[4]) && row[4] >= 2 && Number.isInteger(row[5]) && row[5] >= 2 &&
+    row[6] === 108 && row[7] === 'completed';
+}
+
+/** Decode private Sheets cells strictly, without accessing any identity record. */
+function feedbackRecordedSession_(values, formulas, entry) {
+  if (values.length !== 108 || formulas.some(function (row) { return row.some(Boolean); })) fail_('INVALID_TRIALS');
+  const nullable = ['response', 'correct', 'rt_ms', 'fixation_actual_ms'];
+  const trials = values.map(function (cells) {
+    const row = {};
+    TRIAL_COLUMNS.forEach(function (column, index) {
+      row[column] = cells[index] === '' && nullable.indexOf(column) !== -1 ? null : cells[index];
+    });
+    return row;
+  });
+  const submission = { participant_id: entry[1], protocol_version: STUDY_PROTOCOLS.main,
+    language: trials[107].language, session_kind: 'main', input_method: 'touch', session_status: 'completed', trials: [] };
+  const counts = {};
+  trials.forEach(function (trial, index) {
+    const valid = validateTrial_(trial, submission);
+    const practice = index < 12;
+    if (valid.phase !== (practice ? 'practice' : 'experiment') || valid.trial_index !== (practice ? index + 1 : index - 11)) fail_('INVALID_TRIALS');
+    const group = valid.phase + ':' + valid.block + ':' + valid.stimulus;
+    counts[group] = (counts[group] || 0) + 1;
+    if (counts[group] > (practice ? 3 : 6)) fail_('INVALID_TRIALS');
+    submission.trials.push(valid);
+  });
+  return submission;
+}
+
+function feedbackCompare_(eligible, pilot, value, references, lowerIsBetter) {
+  const result = { status: pilot ? 'pilot' : !eligible ? 'ineligible' :
+    references.length ? 'ready' : 'no_reference', percentile: null, tie_pct: null };
+  let lower = 0;
+  let ties = 0;
+  if (result.status === 'ready') {
+    references.forEach(function (other) {
+      if (other === value) ties += 1;
+      else if (lowerIsBetter ? other > value : other < value) lower += 1;
+    });
+    result.percentile = 100 * lower / references.length;
+    result.tie_pct = 100 * ties / references.length;
+  }
+  return { public: result, n: result.status === 'ready' ? references.length : 0, lower: lower, ties: ties };
+}
+
+/** Validate an allowlisted result before sending it or reusing a stored snapshot. */
+function publicFeedback_(value) {
+  const code = 'FEEDBACK_UNAVAILABLE';
+  exactKeys_(value, ['version', 'prepared_at', 'score', 'accuracy', 'speed'], code);
+  if (value.version !== FEEDBACK_VERSION || typeof value.prepared_at !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value.prepared_at) ||
+      !Number.isFinite(Date.parse(value.prepared_at))) fail_(code);
+  const keys = ['total', 'correct', 'errors', 'omissions', 'anticipations', 'interruptions', 'interrupted_omissions',
+    'accuracy_pct', 'mean_rt_ms', 'valid_rt_count'];
+  exactKeys_(value.score, keys, code);
+  if (value.score.total !== 96) fail_(code);
+  ['correct', 'errors', 'omissions', 'anticipations', 'interruptions', 'interrupted_omissions', 'valid_rt_count'].forEach(function (key) {
+    integer_(value.score[key], 0, 96, code);
+  });
+  const score = {};
+  keys.forEach(function (key) { score[key] = value.score[key]; });
+  if (score.correct + score.errors + score.anticipations + score.interruptions - score.interrupted_omissions !== 96 ||
+      score.omissions > score.errors || score.interrupted_omissions > score.omissions || score.interrupted_omissions > score.interruptions ||
+      score.valid_rt_count !== score.correct || score.accuracy_pct !== 100 * score.correct / 96) fail_(code);
+  if (score.valid_rt_count === 0 ? score.mean_rt_ms !== null :
+      !Number.isInteger(score.mean_rt_ms) || score.mean_rt_ms < 200 || score.mean_rt_ms > 1500) fail_(code);
+  const result = { version: value.version, prepared_at: value.prepared_at, score: score };
+  ['accuracy', 'speed'].forEach(function (metric) {
+    const rank = value[metric];
+    exactKeys_(rank, ['status', 'percentile', 'tie_pct'], code);
+    oneOf_(rank.status, ['ready', 'no_reference', 'ineligible', 'pilot'], code);
+    if (rank.status === 'ready') {
+      if (typeof rank.percentile !== 'number' || !Number.isFinite(rank.percentile) || rank.percentile < 0 || rank.percentile > 100 ||
+          typeof rank.tie_pct !== 'number' || !Number.isFinite(rank.tie_pct) || rank.tie_pct < 0 || rank.tie_pct > 100 ||
+          rank.percentile + rank.tie_pct > 100 + 1e-10) fail_(code);
+    } else if (rank.percentile !== null || rank.tie_pct !== null) fail_(code);
+    result[metric] = { status: rank.status, percentile: rank.percentile, tie_pct: rank.tie_pct };
+  });
+  return result;
+}
+
+function feedbackSnapshot_(file, submission, hash, metrics) {
+  const sheet = file.getSheetByName('Feedback');
+  if (!sheet) return null;
+  // An interrupted first header write may leave a completely empty new tab.
+  // It can be initialized later under the short append lock, after authentication.
+  if (sheet.getLastRow() === 0) return null;
+  assertHeader_(sheet, FEEDBACK_COLUMNS);
+  const size = sheet.getLastRow() - 1;
+  if (size > FEEDBACK_MAX_SESSIONS) fail_('FEEDBACK_UNAVAILABLE');
+  if (size < 1) return null;
+  const range = sheet.getRange(2, 1, size, FEEDBACK_COLUMNS.length);
+  const values = range.getValues();
+  const formulas = range.getFormulas();
+  const matches = [];
+  values.forEach(function (row, index) { if (row[0] === submission.submission_id) matches.push({ row: row, formulas: formulas[index] }); });
+  if (!matches.length) return null;
+  if (matches.length !== 1) fail_('FEEDBACK_UNAVAILABLE');
+  const row = matches[0].row;
+  if (matches[0].formulas.some(Boolean) || row[1] !== submission.participant_id || row[2] !== hash ||
+      row[3] !== FEEDBACK_VERSION || typeof row[11] !== 'string' || row[11].length > 5000) fail_('FEEDBACK_UNAVAILABLE');
+  let feedback;
+  try { feedback = publicFeedback_(JSON.parse(row[11])); } catch (_) { fail_('FEEDBACK_UNAVAILABLE'); }
+  if (feedback.prepared_at !== row[4] || JSON.stringify(feedback.score) !== JSON.stringify(metrics.score)) fail_('FEEDBACK_UNAVAILABLE');
+  ['accuracy', 'speed'].forEach(function (metric, index) {
+    const offset = index === 0 ? 5 : 8;
+    const n = integer_(row[offset], 0, FEEDBACK_MAX_SESSIONS - 1, 'FEEDBACK_UNAVAILABLE');
+    const lower = integer_(row[offset + 1], 0, n, 'FEEDBACK_UNAVAILABLE');
+    const ties = integer_(row[offset + 2], 0, n, 'FEEDBACK_UNAVAILABLE');
+    if (lower + ties > n) fail_('FEEDBACK_UNAVAILABLE');
+    const rank = feedback[metric];
+    const eligible = metric === 'accuracy' ? metrics.accuracyEligible : metrics.speedEligible;
+    const expectedStatus = submission.session_kind === 'pilot' ? 'pilot' : !eligible ? 'ineligible' : n ? 'ready' : 'no_reference';
+    if (rank.status !== expectedStatus || (n && (rank.percentile !== 100 * lower / n || rank.tie_pct !== 100 * ties / n)) ||
+        (!n && (lower || ties))) fail_('FEEDBACK_UNAVAILABLE');
+  });
+  return feedback;
+}
+
+/** Read-only authentication and reference calculation; only the new Feedback tab is written. */
+function prepareFeedback_(config, submission) {
+  if (submission.session_status !== 'completed') fail_('FEEDBACK_UNAVAILABLE');
+  const started = Date.now();
+  const file = SpreadsheetApp.openById(config.trialsId);
+  const trials = file.getSheetByName('Trials');
+  const sessions = file.getSheetByName('Sessions');
+  assertHeader_(trials, TRIAL_COLUMNS);
+  assertHeader_(sessions, SESSION_COLUMNS);
+  const ledgerSize = sessions.getLastRow() - 1;
+  const trialsSize = trials.getLastRow() - 1;
+  const trialsLastRow = trialsSize + 1;
+  if (ledgerSize < 1 || ledgerSize > FEEDBACK_MAX_SESSIONS || trialsSize > FEEDBACK_MAX_TRIALS) fail_('FEEDBACK_UNAVAILABLE');
+  const ledgerRange = sessions.getRange(2, 1, ledgerSize, SESSION_COLUMNS.length);
+  const entries = ledgerRange.getValues();
+  const ledgerFormulas = ledgerRange.getFormulas();
+  const idCounts = Object.create(null);
+  const participantCounts = Object.create(null);
+  entries.forEach(function (row) {
+    if (UUID_RE.test(row[0])) idCounts[row[0]] = (idCounts[row[0]] || 0) + 1;
+    if (UUID_RE.test(row[1])) participantCounts[row[1]] = (participantCounts[row[1]] || 0) + 1;
+  });
+  const ownIndex = entries.findIndex(function (row) { return row[0] === submission.submission_id; });
+  const own = entries[ownIndex];
+  const hash = digest_(submission); // Same normalization/hash as the original submit.
+  if (!own || !feedbackLedgerValid_(own) || own[1] !== submission.participant_id || own[3] !== hash ||
+      idCounts[own[0]] !== 1 || participantCounts[own[1]] !== 1 || ledgerFormulas[ownIndex].some(Boolean) ||
+      own[5] + own[6] - 1 > trialsLastRow) fail_('FEEDBACK_UNAVAILABLE');
+  const expected = submission.trials.map(function (trial) {
+    return TRIAL_COLUMNS.map(function (column) { return trial[column] === null ? '' : trial[column]; });
+  });
+  try { verifyReserved_(trials, own[5], expected); } catch (_) { fail_('FEEDBACK_UNAVAILABLE'); }
+  feedbackBudget_(started);
+  const metrics = feedbackMetrics_(submission);
+  const stored = feedbackSnapshot_(file, submission, hash, metrics);
+  if (stored) return stored;
+  const references = { accuracy: [], speed: [] };
+  if (metrics.accuracyEligible || metrics.speedEligible) {
+    const range = trials.getRange(2, 1, trialsSize, TRIAL_COLUMNS.length);
+    const values = range.getValues();
+    const formulas = range.getFormulas();
+    feedbackBudget_(started);
+    entries.forEach(function (entry, index) {
+      feedbackBudget_(started);
+      if (index === ownIndex || !feedbackLedgerValid_(entry) || ledgerFormulas[index].some(Boolean) ||
+          idCounts[entry[0]] !== 1 || participantCounts[entry[1]] !== 1 || entry[1] === submission.participant_id ||
+          entry[5] + entry[6] - 1 > trialsLastRow) return;
+      const start = entry[5] - 2;
+      let peer;
+      try { peer = feedbackMetrics_(feedbackRecordedSession_(values.slice(start, start + entry[6]), formulas.slice(start, start + entry[6]), entry)); }
+      catch (_) { return; } // Invalid, partial, pilot and mixed/corrupted rows never enter a reference group.
+      if (peer.accuracyEligible) references.accuracy.push(peer.score.correct);
+      if (peer.speedEligible) references.speed.push(peer.score.mean_rt_ms);
+    });
+  }
+  const accuracy = feedbackCompare_(metrics.accuracyEligible, submission.session_kind === 'pilot', metrics.score.correct, references.accuracy, false);
+  const speed = feedbackCompare_(metrics.speedEligible, submission.session_kind === 'pilot', metrics.score.mean_rt_ms, references.speed, true);
+  const feedback = publicFeedback_({ version: FEEDBACK_VERSION, prepared_at: new Date().toISOString(),
+    score: metrics.score, accuracy: accuracy.public, speed: speed.public });
+  feedbackBudget_(started);
+  // Compute outside the lock. A short critical section makes the first snapshot
+  // win a race, without holding the save lock while scanning reference trials.
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) fail_('FEEDBACK_UNAVAILABLE');
+  try {
+    feedbackBudget_(started);
+    const raced = feedbackSnapshot_(file, submission, hash, metrics);
+    if (raced) return raced;
+    const currentOwnRange = sessions.getRange(ownIndex + 2, 1, 1, SESSION_COLUMNS.length);
+    const currentOwn = currentOwnRange.getValues()[0];
+    if (currentOwnRange.getFormulas()[0].some(Boolean) || JSON.stringify(currentOwn) !== JSON.stringify(own)) fail_('FEEDBACK_UNAVAILABLE');
+    const sheet = ensureSheet_(file, 'Feedback', FEEDBACK_COLUMNS);
+    if (sheet.getLastRow() > FEEDBACK_MAX_SESSIONS) fail_('FEEDBACK_UNAVAILABLE');
+    const rowNumber = sheet.getLastRow() + 1;
+    ensureRows_(sheet, rowNumber);
+    sheet.getRange(rowNumber, 1, 1, FEEDBACK_COLUMNS.length).setValues([[
+      submission.submission_id, submission.participant_id, hash, FEEDBACK_VERSION, feedback.prepared_at,
+      accuracy.n, accuracy.lower, accuracy.ties, speed.n, speed.lower, speed.ties, JSON.stringify(feedback)
+    ]]);
+    SpreadsheetApp.flush();
+    const verified = feedbackSnapshot_(file, submission, hash, metrics);
+    if (!verified) fail_('FEEDBACK_UNAVAILABLE');
+    return verified;
+  } finally { lock.releaseLock(); }
+}
+
+function receipt_(origin, nonce, id, ok, code, feedback) {
   const message = { source: 'flanker-receipt', nonce: nonce, id: id, ok: ok, code: code };
+  if (ok && code === 'FEEDBACK') message.feedback = publicFeedback_(feedback);
   // Escape '<' even though all reply values are constrained, preventing script tags.
   const json = JSON.stringify(message).replace(/</g, '\\u003c');
   const target = JSON.stringify(origin).replace(/</g, '\\u003c');
